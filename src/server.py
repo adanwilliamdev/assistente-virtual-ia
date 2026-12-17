@@ -2,13 +2,15 @@
 Servidor web do LivroCerto (apenas biblioteca padrão do Python).
 
     python src/server.py            # http://127.0.0.1:8000
-    PORT=5000 python src/server.py
 
-Endpoints:  GET /  |  GET /api/status  |  GET /api/livros?genero=&nivel=  |  POST /api/chat
+Cada navegador manda um id anônimo em X-Uid; lista de leitura e feedback ficam no SQLite (src/db.py).
+Rotas: GET / | /api/status | /api/livros[?genero&nivel] | /api/livros/<id> | /api/surpreenda | /api/lista
+       POST /api/chat | /api/lista | /api/feedback | /api/admin/livros   DELETE /api/lista/<id>
+       GET /api/admin/sem-resposta   (admin: header X-Admin = LIVROCERTO_ADMIN)
 """
-
 import json
 import os
+import re
 import sys
 import threading
 import time
@@ -19,31 +21,24 @@ from urllib.parse import parse_qs, urlparse
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import app as core
+import db
 import knowledge_base as kb
 import llm_client
 
-PAGINA = Path(__file__).resolve().parent.parent / "web" / "index.html"
+WEB = Path(__file__).resolve().parent.parent / "web"
+ESTATICOS = {"/": ("index.html", "text/html; charset=utf-8"), "/index.html": ("index.html", "text/html; charset=utf-8"),
+             "/manifest.json": ("manifest.json", "application/manifest+json"),
+             "/sw.js": ("sw.js", "text/javascript"), "/icon.svg": ("icon.svg", "image/svg+xml")}
 LIVROS = kb.carregar_livros()
 MAX_BODY = 10_000
-LISTA = Path(os.environ.get("LIVROCERTO_LISTA", Path(__file__).resolve().parent.parent / "data" / "lista.json"))
-_trava, _acessos = threading.Lock(), {}
 LIMITE_POR_MIN = int(os.environ.get("LIVROCERTO_LIMITE", 30))
-
-
-def ler_lista() -> list[int]:
-    try:
-        return [i for i in json.loads(LISTA.read_text(encoding="utf-8")) if isinstance(i, int)]
-    except (OSError, ValueError):
-        return []
-
-
-def salvar_lista(ids: list[int]):
-    with _trava:
-        LISTA.write_text(json.dumps(sorted(set(ids))), encoding="utf-8")
+ADMIN = os.environ.get("LIVROCERTO_ADMIN", "")
+_trava, _acessos = threading.Lock(), {}
+CAMPOS = {"titulo": str, "autor": str, "genero": str, "tags": list, "sinopse": str,
+          "publico_alvo": str, "tempo_leitura": str, "nivel": str, "avaliacao": (int, float)}
 
 
 def excedeu_limite(ip: str) -> bool:
-    """Rate limit simples por IP (janela de 60 s) para proteger o modo IA."""
     agora = time.time()
     with _trava:
         recentes = [t for t in _acessos.get(ip, []) if agora - t < 60] + [agora]
@@ -52,7 +47,7 @@ def excedeu_limite(ip: str) -> bool:
 
 
 class Handler(BaseHTTPRequestHandler):
-    def _enviar(self, status: int, corpo: bytes, tipo: str):
+    def _enviar(self, status, corpo, tipo):
         self.send_response(status)
         self.send_header("Content-Type", tipo)
         self.send_header("Content-Length", str(len(corpo)))
@@ -60,85 +55,118 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(corpo)
 
-    def _json(self, dados, status: int = 200):
+    def _json(self, dados, status=200):
         self._enviar(status, json.dumps(dados, ensure_ascii=False).encode(), "application/json; charset=utf-8")
+
+    def _uid(self):
+        uid = self.headers.get("X-Uid", "")
+        return uid if re.fullmatch(r"[A-Za-z0-9_-]{8,64}", uid) else None
+
+    def _corpo(self):
+        tam = int(self.headers.get("Content-Length", 0))
+        if not 0 < tam <= MAX_BODY:
+            raise ValueError
+        d = json.loads(self.rfile.read(tam))
+        if not isinstance(d, dict):
+            raise ValueError
+        return d
+
+    def _admin(self):
+        if not ADMIN or self.headers.get("X-Admin") != ADMIN:
+            self._json({"erro": "não autorizado"}, 403)
+            return False
+        return True
 
     def do_GET(self):
         url = urlparse(self.path)
-        if url.path in ("/", "/index.html"):
-            self._enviar(200, PAGINA.read_bytes(), "text/html; charset=utf-8")
-        elif url.path == "/api/status":
-            self._json({"modo": "ia" if llm_client.modo_ia_disponivel() else "local", "total_livros": len(LIVROS)})
-        elif url.path == "/api/livros":
-            q = parse_qs(url.query)
-            livros = kb.listar(LIVROS, q.get("genero", [""])[0], q.get("nivel", [""])[0])
-            self._json({
-                "livros": livros,
-                "generos": sorted({l["genero"] for l in LIVROS}),
-                "niveis": sorted({l["nivel"] for l in LIVROS}),
-            })
-        elif url.path == "/api/health":
-            self._json({"ok": True})
-        elif url.path == "/api/lista":
-            ids = set(ler_lista())
-            self._json({"livros": [l for l in LIVROS if l["id"] in ids]})
-        elif url.path == "/api/surpreenda":
-            self._json(kb.surpresa(LIVROS, parse_qs(url.query).get("genero", [""])[0]))
-        elif url.path.startswith("/api/livros/"):
+        q = parse_qs(url.query)
+        if url.path in ESTATICOS:
+            nome, tipo = ESTATICOS[url.path]
+            return self._enviar(200, (WEB / nome).read_bytes(), tipo)
+        if url.path == "/api/status":
+            return self._json({"modo": "ia" if llm_client.modo_ia_disponivel() else "local", "total_livros": len(LIVROS)})
+        if url.path == "/api/health":
+            return self._json({"ok": True})
+        if url.path == "/api/livros":
+            return self._json({"livros": kb.listar(LIVROS, q.get("genero", [""])[0], q.get("nivel", [""])[0]),
+                               "generos": sorted({l["genero"] for l in LIVROS}),
+                               "niveis": sorted({l["nivel"] for l in LIVROS})})
+        if url.path == "/api/surpreenda":
+            return self._json(kb.surpresa(LIVROS, q.get("genero", [""])[0]))
+        if url.path == "/api/lista":
+            uid = self._uid()
+            ids = db.lista(uid) if uid else []
+            por_id = {l["id"]: l for l in LIVROS}
+            return self._json({"ids": ids, "livros": [por_id[i] for i in ids if i in por_id]})
+        if url.path == "/api/admin/sem-resposta":
+            return self._admin() and self._json({"perguntas": db.sem_resposta()})
+        if url.path.startswith("/api/livros/"):
             try:
-                lid = int(url.path.rsplit("/", 1)[1].split("/")[0])
+                lid = int(url.path.rsplit("/", 1)[1])
             except ValueError:
                 return self._json({"erro": "id inválido"}, 400)
             livro = next((l for l in LIVROS if l["id"] == lid), None)
             if not livro:
                 return self._json({"erro": "não encontrado"}, 404)
-            self._json({**livro, "parecidos": kb.parecidos(lid, LIVROS)})
-        else:
-            self._json({"erro": "não encontrado"}, 404)
+            return self._json({**livro, "parecidos": kb.parecidos(lid, LIVROS)})
+        self._json({"erro": "não encontrado"}, 404)
 
     def do_DELETE(self):
-        url = urlparse(self.path)
-        if not url.path.startswith("/api/lista/"):
-            return self._json({"erro": "não encontrado"}, 404)
+        url, uid = urlparse(self.path), self._uid()
+        if not url.path.startswith("/api/lista/") or not uid:
+            return self._json({"erro": "requisição inválida"}, 400)
         try:
-            lid = int(url.path.rsplit("/", 1)[1])
+            db.definir_lista(uid, int(url.path.rsplit("/", 1)[1]), False)
         except ValueError:
             return self._json({"erro": "id inválido"}, 400)
-        salvar_lista([i for i in ler_lista() if i != lid])
         self._json({"ok": True})
 
     def do_POST(self):
-        caminho = urlparse(self.path).path
-        if caminho == "/api/lista":
-            try:
-                lid = int(json.loads(self.rfile.read(min(int(self.headers.get("Content-Length", 0)), MAX_BODY))).get("id"))
-            except (ValueError, TypeError, AttributeError):
+        global LIVROS
+        caminho, uid = urlparse(self.path).path, self._uid()
+        try:
+            d = self._corpo()
+        except (ValueError, TypeError, json.JSONDecodeError):
+            return self._json({"erro": "requisição inválida"}, 400)
+        ids = {l["id"] for l in LIVROS}
+        if caminho in ("/api/lista", "/api/feedback"):
+            lid = d.get("id")
+            if not uid or not isinstance(lid, int) or lid not in ids:
                 return self._json({"erro": "requisição inválida"}, 400)
-            if not any(l["id"] == lid for l in LIVROS):
-                return self._json({"erro": "livro inexistente"}, 404)
-            salvar_lista(ler_lista() + [lid])
+            if caminho == "/api/lista":
+                db.definir_lista(uid, lid, True)
+            elif d.get("voto") in (-1, 1):
+                db.votar(uid, lid, d["voto"])
+            else:
+                return self._json({"erro": "voto inválido"}, 400)
             return self._json({"ok": True})
+        if caminho == "/api/admin/livros":
+            if not self._admin():
+                return
+            if not all(isinstance(d.get(k), t) for k, t in CAMPOS.items()) or d["nivel"] not in ("iniciante", "intermediario", "avancado"):
+                return self._json({"erro": "campos inválidos"}, 400)
+            novo = {"id": max(ids) + 1, **{k: d[k] for k in CAMPOS}}
+            livros = LIVROS + [novo]
+            kb.CAMINHO_PADRAO.write_text(json.dumps(livros, ensure_ascii=False, indent=2), encoding="utf-8")
+            LIVROS = livros
+            return self._json(novo, 201)
         if caminho != "/api/chat":
             return self._json({"erro": "não encontrado"}, 404)
         if excedeu_limite(self.client_address[0]):
             return self._json({"erro": "muitas requisições, tente em instantes"}, 429)
-        try:
-            tamanho = int(self.headers.get("Content-Length", 0))
-            if not 0 < tamanho <= MAX_BODY:
-                raise ValueError
-            dados = json.loads(self.rfile.read(tamanho))
-            pergunta = str(dados.get("mensagem", "")).strip()[:500]
-            if not pergunta:
-                raise ValueError
-            historico = [str(m)[:500] for m in dados.get("historico", [])][-4:]
-            excluir = dados.get("excluir_id")
-            excluir = excluir if isinstance(excluir, int) else None
-        except (ValueError, TypeError, AttributeError, json.JSONDecodeError):
+        pergunta = str(d.get("mensagem", "")).strip()[:500]
+        if not pergunta:
             return self._json({"erro": "requisição inválida"}, 400)
-        self._json(core.responder_estruturado(pergunta, LIVROS, historico, excluir))
+        historico = [str(m)[:500] for m in d.get("historico", [])][-4:]
+        excluir = d.get("excluir_id") if isinstance(d.get("excluir_id"), int) else None
+        r = core.responder_estruturado(pergunta, LIVROS, historico, excluir, votos=db.votos(uid) if uid else None)
+        if r["tipo"] == "sem_info":
+            db.registrar_sem_resposta(pergunta)
+        self._json(r)
 
 
 def main():
+    db.iniciar()
     porta = int(os.environ.get("PORT", 8000))
     servidor = ThreadingHTTPServer((os.environ.get("HOST", "127.0.0.1"), porta), Handler)
     modo = "IA (Claude)" if llm_client.modo_ia_disponivel() else "local"
