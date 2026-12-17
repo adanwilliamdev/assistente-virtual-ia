@@ -35,6 +35,7 @@ SINONIMOS = {
     "assustador": "terror", "assustadora": "terror", "medo": "terror",
     "arrepiante": "terror", "distopico": "distopia", "distopica": "distopia",
     "cientifico": "cientifica", "futurista": "futuro", "produtivo": "produtividade",
+    "romantico": "romance", "romantica": "romance", "amoroso": "amor",
 }
 
 # Assuntos que o assistente não cobre (só vale se a pessoa não pedir um "livro").
@@ -147,3 +148,27 @@ def listar(livros: list[dict], genero: str = "", nivel: str = "") -> list[dict]:
     saida = [l for l in livros
              if (not genero or l["genero"] == genero) and (not nivel or l["nivel"] == nivel)]
     return sorted(saida, key=lambda l: l.get("avaliacao", 0), reverse=True)
+
+
+def parecidos(livro_id: int, livros: list[dict], top_k: int = 3) -> list[dict]:
+    """Livros semelhantes (mesmo gênero + tags em comum), sem repetir o próprio."""
+    base = next((l for l in livros if l["id"] == livro_id), None)
+    if not base:
+        return []
+    tags = set(tokenizar(" ".join(base["tags"])))
+    pont = []
+    for l in livros:
+        if l["id"] == livro_id:
+            continue
+        p = 3 * (l["genero"] == base["genero"]) + len(tags & set(tokenizar(" ".join(l["tags"]))))
+        if p:
+            pont.append((p, l.get("avaliacao", 0), l))
+    pont.sort(key=lambda x: x[:2], reverse=True)
+    return [x[2] for x in pont[:top_k]]
+
+
+def surpresa(livros: list[dict], genero: str = "") -> dict:
+    """Um livro bem avaliado (nota >= 4.4) aleatório, opcionalmente de um gênero."""
+    import random
+    pool = [l for l in livros if l.get("avaliacao", 0) >= 4.4 and (not genero or l["genero"] == genero)]
+    return random.choice(pool or livros)
