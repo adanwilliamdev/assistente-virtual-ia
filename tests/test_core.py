@@ -51,3 +51,17 @@ class TestesDb(unittest.TestCase):
         r = core.responder_estruturado("fantasia com magia", L, votos=db.votos("u1abcdef"), usar_ia=False)
         self.assertNotIn(3, [l["id"] for l in r["livros"]])
         db.registrar_sem_resposta("xyz"); self.assertEqual(db.sem_resposta()[0]["pergunta"], "xyz")
+
+
+class TestesAuth(unittest.TestCase):
+    def test_conta_e_perfil(self):
+        import os, tempfile, importlib
+        os.environ["LIVROCERTO_DB"] = tempfile.mktemp()
+        import db
+        importlib.reload(db); db.iniciar()
+        a = db.criar_usuario("a@x.com", "Ana", "h", "s")
+        self.assertTrue(db.usuario_por_id(a)["admin"])           # primeira conta vira admin
+        self.assertFalse(db.usuario_por_id(db.criar_usuario("b@x.com", "Bia", "h", "s"))["admin"])
+        self.assertIsNone(db.criar_usuario("a@x.com", "Dup", "h", "s"))
+        db.definir_lista("visitante1", 5); db.migrar("visitante1", f"u{a}")
+        self.assertEqual(db.lista(f"u{a}"), [5])
