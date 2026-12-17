@@ -48,7 +48,7 @@ def formatar_resposta_local(livros: list[dict]) -> str:
 
 def responder_estruturado(pergunta: str, livros: list[dict], historico: list[str] | None = None,
                           excluir_id: int | None = None, usar_ia: bool = True,
-                          votos: dict | None = None, livros_todos: list | None = None) -> dict:
+                          votos: dict | None = None, generos_pref: list | None = None) -> dict:
     """Decide o tipo de resposta: saudacao | fora_escopo | sem_info | recomendacao."""
     palavras = set(kb.normalizar(pergunta).split())
     if palavras and palavras <= SAUDACOES:
@@ -58,7 +58,7 @@ def responder_estruturado(pergunta: str, livros: list[dict], historico: list[str
         return _resposta("fora_escopo", MENSAGEM_FORA_ESCOPO)
 
     excluir = {excluir_id} if excluir_id else set()
-    afin = {}
+    afin = {g: 1 for g in (generos_pref or [])}  # gêneros favoritos do perfil
     for lid, v in (votos or {}).items():  # feedback: 👎 exclui o livro; 👍 dá leve preferência ao gênero
         if v < 0:
             excluir.add(lid)
