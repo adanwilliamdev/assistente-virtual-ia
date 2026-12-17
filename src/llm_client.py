@@ -46,7 +46,7 @@ def _formatar_contexto(resultados_busca: list[dict]) -> str:
     return "\n\n".join(blocos)
 
 
-def gerar_resposta_natural(pergunta: str, resultados_busca: list[dict]) -> str:
+def gerar_resposta_natural(pergunta: str, resultados_busca: list[dict], historico: list[str] | None = None) -> str:
     """
     Gera uma resposta em linguagem natural usando o Claude, com base SOMENTE nos
     livros já filtrados pela busca local (resultados_busca). O modelo é instruído
@@ -66,7 +66,10 @@ def gerar_resposta_natural(pergunta: str, resultados_busca: list[dict]) -> str:
         pergunta=pergunta, contexto_livros=contexto
     )
 
-    cliente = anthropic.Anthropic()
+    if historico:  # contexto das últimas mensagens da pessoa, para refinamentos
+        mensagem_usuario = "Mensagens anteriores da pessoa: " + " | ".join(historico[-3:]) + "\n\n" + mensagem_usuario
+
+    cliente = anthropic.Anthropic(timeout=20.0, max_retries=2)
     resposta = cliente.messages.create(
         model=MODELO_PADRAO,
         max_tokens=500,
