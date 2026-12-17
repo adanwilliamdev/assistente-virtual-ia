@@ -4,7 +4,15 @@
     "titulo": "O Hobbit",
     "autor": "J.R.R. Tolkien",
     "genero": "Fantasia",
-    "tags": ["aventura", "magia", "viagem", "dragao", "classico", "fantasia epica", "leve"],
+    "tags": [
+      "aventura",
+      "magia",
+      "viagem",
+      "dragao",
+      "classico",
+      "fantasia epica",
+      "leve"
+    ],
     "sinopse": "Bilbo Bolseiro, um hobbit pacato, é arrastado para uma jornada inesperada ao lado de um grupo de anões em busca de um tesouro guardado por um dragão.",
     "publico_alvo": "jovens e adultos que gostam de fantasia leve",
     "tempo_leitura": "medio (cerca de 300 paginas)",
@@ -16,7 +24,14 @@
     "titulo": "Duna",
     "autor": "Frank Herbert",
     "genero": "Ficcao cientifica",
-    "tags": ["futuro", "politica", "deserto", "profecia", "denso", "epico"],
+    "tags": [
+      "futuro",
+      "politica",
+      "deserto",
+      "profecia",
+      "denso",
+      "epico"
+    ],
     "sinopse": "Em um futuro distante, o jovem Paul Atreides se envolve em uma disputa por poder no planeta desértico Arrakis, única fonte da especiaria mais valiosa do universo.",
     "publico_alvo": "leitores que gostam de ficcao cientifica complexa e mundos construidos",
     "tempo_leitura": "longo (mais de 500 paginas)",
@@ -28,7 +43,14 @@
     "titulo": "Orgulho e Preconceito",
     "autor": "Jane Austen",
     "genero": "Romance",
-    "tags": ["classico", "sociedade", "amor", "ironia", "leve", "reflexivo"],
+    "tags": [
+      "classico",
+      "sociedade",
+      "amor",
+      "ironia",
+      "leve",
+      "reflexivo"
+    ],
     "sinopse": "Elizabeth Bennet navega expectativas sociais, orgulho e primeiras impressões enquanto lida com seus sentimentos pelo reservado Sr. Darcy.",
     "publico_alvo": "quem gosta de romances de época com humor e critica social",
     "tempo_leitura": "medio (cerca de 350 paginas)",
@@ -40,7 +62,13 @@
     "titulo": "Garota Exemplar",
     "autor": "Gillian Flynn",
     "genero": "Suspense",
-    "tags": ["thriller psicologico", "reviravolta", "casamento", "misterio", "tenso"],
+    "tags": [
+      "thriller psicologico",
+      "reviravolta",
+      "casamento",
+      "misterio",
+      "tenso"
+    ],
     "sinopse": "No dia do aniversário de casamento, Amy desaparece e todas as evidências apontam para o marido, Nick, em uma história cheia de reviravoltas sobre os segredos de um casamento.",
     "publico_alvo": "quem curte suspense psicologico com reviravoltas",
     "tempo_leitura": "medio (cerca de 400 paginas)",
@@ -52,7 +80,14 @@
     "titulo": "It: A Coisa",
     "autor": "Stephen King",
     "genero": "Terror",
-    "tags": ["assustador", "palhaco", "infancia", "amizade", "sobrenatural", "denso"],
+    "tags": [
+      "assustador",
+      "palhaco",
+      "infancia",
+      "amizade",
+      "sobrenatural",
+      "denso"
+    ],
     "sinopse": "Um grupo de amigos enfrenta uma entidade sobrenatural que assume a forma de seus maiores medos, incluindo um palhaço assassino, e precisa confrontá-la de novo décadas depois.",
     "publico_alvo": "leitores que curtem terror pesado e narrativas longas",
     "tempo_leitura": "longo (mais de 800 paginas)",
@@ -64,7 +99,13 @@
     "titulo": "O Poder do Habito",
     "autor": "Charles Duhigg",
     "genero": "Desenvolvimento pessoal",
-    "tags": ["motivacional", "produtividade", "ciencia", "habitos", "pratico"],
+    "tags": [
+      "motivacional",
+      "produtividade",
+      "ciencia",
+      "habitos",
+      "pratico"
+    ],
     "sinopse": "Explica a ciência por trás da formação de hábitos e como pessoas e empresas podem usar esse conhecimento para mudar comportamentos.",
     "publico_alvo": "quem quer entender e mudar habitos pessoais ou profissionais",
     "tempo_leitura": "medio (cerca de 350 paginas)",
@@ -76,7 +117,13 @@
     "titulo": "Pai Rico, Pai Pobre",
     "autor": "Robert Kiyosaki",
     "genero": "Negocios",
-    "tags": ["financas pessoais", "investimento", "motivacional", "empreendedorismo", "pratico"],
+    "tags": [
+      "financas pessoais",
+      "investimento",
+      "motivacional",
+      "empreendedorismo",
+      "pratico"
+    ],
     "sinopse": "O autor compara os ensinamentos financeiros de dois pais para defender a educação financeira, investimentos e a construção de ativos como caminho para a liberdade financeira.",
     "publico_alvo": "quem quer aprender sobre financas e empreendedorismo",
     "tempo_leitura": "curto (cerca de 200 paginas)",
@@ -88,7 +135,13 @@
     "titulo": "Steve Jobs",
     "autor": "Walter Isaacson",
     "genero": "Biografia",
-    "tags": ["tecnologia", "empreendedorismo", "inspirador", "historia real", "denso"],
+    "tags": [
+      "tecnologia",
+      "empreendedorismo",
+      "inspirador",
+      "historia real",
+      "denso"
+    ],
     "sinopse": "Biografia autorizada de Steve Jobs, cofundador da Apple, contando sua trajetória, personalidade complexa e impacto na tecnologia mundial.",
     "publico_alvo": "quem se interessa por tecnologia, empreendedorismo e historias reais",
     "tempo_leitura": "longo (mais de 600 paginas)",
@@ -100,7 +153,13 @@
     "titulo": "Dom Casmurro",
     "autor": "Machado de Assis",
     "genero": "Classico brasileiro",
-    "tags": ["classico", "ciume", "duvida", "reflexivo", "literatura brasileira"],
+    "tags": [
+      "classico",
+      "ciume",
+      "duvida",
+      "reflexivo",
+      "literatura brasileira"
+    ],
     "sinopse": "Bentinho narra sua vida e o relacionamento com Capitu, levantando a dúvida sobre uma possível traição que marca toda a obra.",
     "publico_alvo": "quem gosta de literatura brasileira classica e narrativas reflexivas",
     "tempo_leitura": "curto (cerca de 250 paginas)",
@@ -112,7 +171,14 @@
     "titulo": "Meu Pe de Laranja Lima",
     "autor": "Jose Mauro de Vasconcelos",
     "genero": "Drama",
-    "tags": ["infancia", "emocionante", "amizade", "familia", "leve", "literatura brasileira"],
+    "tags": [
+      "infancia",
+      "emocionante",
+      "amizade",
+      "familia",
+      "leve",
+      "literatura brasileira"
+    ],
     "sinopse": "Zezé, um menino de cinco anos, encontra na imaginação e na amizade com um pé de laranja lima um refúgio diante de uma infância dura e de uma família pobre e violenta.",
     "publico_alvo": "quem quer uma leitura emocionante e rapida",
     "tempo_leitura": "curto (cerca de 180 paginas)",
@@ -124,7 +190,14 @@
     "titulo": "1984",
     "autor": "George Orwell",
     "genero": "Distopia",
-    "tags": ["politica", "vigilancia", "sociedade", "reflexivo", "denso", "classico"],
+    "tags": [
+      "politica",
+      "vigilancia",
+      "sociedade",
+      "reflexivo",
+      "denso",
+      "classico"
+    ],
     "sinopse": "Em um regime totalitário que controla até os pensamentos dos cidadãos, Winston Smith começa a questionar o sistema e busca liberdade em um mundo de vigilância constante.",
     "publico_alvo": "quem curte distopias e reflexoes sobre poder e sociedade",
     "tempo_leitura": "medio (cerca de 350 paginas)",
@@ -136,7 +209,13 @@
     "titulo": "Sapiens: Uma Breve Historia da Humanidade",
     "autor": "Yuval Noah Harari",
     "genero": "Historia",
-    "tags": ["nao ficcao", "evolucao", "sociedade", "reflexivo", "denso"],
+    "tags": [
+      "nao ficcao",
+      "evolucao",
+      "sociedade",
+      "reflexivo",
+      "denso"
+    ],
     "sinopse": "Um panorama da história da espécie humana, desde a evolução biológica até as revoluções cognitiva, agrícola e científica que moldaram o mundo atual.",
     "publico_alvo": "quem quer entender a historia da humanidade de forma ampla",
     "tempo_leitura": "longo (mais de 400 paginas)",
@@ -148,7 +227,13 @@
     "titulo": "O Alquimista",
     "autor": "Paulo Coelho",
     "genero": "Ficcao",
-    "tags": ["autoconhecimento", "viagem", "motivacional", "leve", "espiritual"],
+    "tags": [
+      "autoconhecimento",
+      "viagem",
+      "motivacional",
+      "leve",
+      "espiritual"
+    ],
     "sinopse": "O pastor Santiago viaja da Espanha ao Egito em busca de um tesouro, descobrindo pelo caminho lições sobre seguir seus sonhos e escutar seu coração.",
     "publico_alvo": "quem busca uma leitura leve e inspiradora sobre proposito de vida",
     "tempo_leitura": "curto (cerca de 200 paginas)",
@@ -160,7 +245,13 @@
     "titulo": "A Menina que Roubava Livros",
     "autor": "Markus Zusak",
     "genero": "Drama historico",
-    "tags": ["segunda guerra", "emocionante", "familia", "livros", "reflexivo"],
+    "tags": [
+      "segunda guerra",
+      "emocionante",
+      "familia",
+      "livros",
+      "reflexivo"
+    ],
     "sinopse": "Narrada pela Morte, a história acompanha Liesel, uma menina na Alemanha nazista que encontra consolo em livros roubados enquanto o mundo ao redor desmorona.",
     "publico_alvo": "quem gosta de dramas historicos emocionantes",
     "tempo_leitura": "longo (mais de 450 paginas)",
@@ -172,7 +263,13 @@
     "titulo": "Como Fazer Amigos e Influenciar Pessoas",
     "autor": "Dale Carnegie",
     "genero": "Desenvolvimento pessoal",
-    "tags": ["comunicacao", "motivacional", "carreira", "pratico", "negocios"],
+    "tags": [
+      "comunicacao",
+      "motivacional",
+      "carreira",
+      "pratico",
+      "negocios"
+    ],
     "sinopse": "Um clássico guia prático com princípios sobre como lidar com pessoas, melhorar relacionamentos e ter mais sucesso na vida pessoal e profissional.",
     "publico_alvo": "quem quer melhorar comunicacao e relacionamentos",
     "tempo_leitura": "medio (cerca de 280 paginas)",
@@ -184,7 +281,14 @@
     "titulo": "Neuromancer",
     "autor": "William Gibson",
     "genero": "Ficcao cientifica",
-    "tags": ["cyberpunk", "tecnologia", "hackers", "futuro", "denso", "inteligencia artificial"],
+    "tags": [
+      "cyberpunk",
+      "tecnologia",
+      "hackers",
+      "futuro",
+      "denso",
+      "inteligencia artificial"
+    ],
     "sinopse": "Case, um hacker decadente, é contratado para uma última missão em um mundo dominado por corporações, inteligências artificiais e realidade virtual.",
     "publico_alvo": "quem curte ficcao cientifica cyberpunk e tecnologia",
     "tempo_leitura": "medio (cerca de 300 paginas)",
@@ -196,7 +300,14 @@
     "titulo": "A Culpa e das Estrelas",
     "autor": "John Green",
     "genero": "Romance",
-    "tags": ["jovem adulto", "emocionante", "doenca", "amor", "leve", "adolescentes"],
+    "tags": [
+      "jovem adulto",
+      "emocionante",
+      "doenca",
+      "amor",
+      "leve",
+      "adolescentes"
+    ],
     "sinopse": "Hazel e Gus, dois adolescentes com câncer, vivem uma história de amor intensa enquanto enfrentam a própria mortalidade com humor e sensibilidade.",
     "publico_alvo": "adolescentes e jovens adultos que gostam de romances emocionantes",
     "tempo_leitura": "curto (cerca de 280 paginas)",
@@ -208,11 +319,238 @@
     "titulo": "O Sol e Para Todos",
     "autor": "Harper Lee",
     "genero": "Classico",
-    "tags": ["racismo", "justica", "infancia", "reflexivo", "sociedade", "classico"],
+    "tags": [
+      "racismo",
+      "justica",
+      "infancia",
+      "reflexivo",
+      "sociedade",
+      "classico"
+    ],
     "sinopse": "Na cidade fictícia de Maycomb, a menina Scout observa o julgamento injusto de um homem negro defendido por seu pai, o advogado Atticus Finch.",
     "publico_alvo": "quem gosta de classicos com critica social forte",
     "tempo_leitura": "medio (cerca de 350 paginas)",
     "nivel": "intermediario",
     "avaliacao": 4.8
+  },
+  {
+    "id": 19,
+    "titulo": "1984",
+    "autor": "George Orwell",
+    "genero": "Distopia",
+    "tags": [
+      "vigilancia",
+      "politica",
+      "totalitarismo",
+      "sombrio",
+      "classico"
+    ],
+    "sinopse": "Winston Smith vive sob o olhar constante do Grande Irmão e arrisca tudo ao buscar verdade e liberdade em um Estado totalitário.",
+    "publico_alvo": "leitores que gostam de distopia e reflexão política",
+    "tempo_leitura": "medio (cerca de 330 paginas)",
+    "nivel": "intermediario",
+    "avaliacao": 4.7
+  },
+  {
+    "id": 20,
+    "titulo": "O Senhor dos Anéis: A Sociedade do Anel",
+    "autor": "J.R.R. Tolkien",
+    "genero": "Fantasia",
+    "tags": [
+      "aventura",
+      "magia",
+      "epico",
+      "amizade",
+      "viagem",
+      "fantasia epica"
+    ],
+    "sinopse": "Frodo recebe um anel perigoso e parte com uma sociedade de heróis para destruí-lo antes que o Senhor do Escuro o reclame.",
+    "publico_alvo": "fãs de fantasia épica",
+    "tempo_leitura": "longo (mais de 500 paginas)",
+    "nivel": "intermediario",
+    "avaliacao": 4.8
+  },
+  {
+    "id": 21,
+    "titulo": "O Silêncio dos Inocentes",
+    "autor": "Thomas Harris",
+    "genero": "Suspense",
+    "tags": [
+      "serial killer",
+      "psicologico",
+      "investigacao",
+      "tenso",
+      "reviravolta"
+    ],
+    "sinopse": "A agente Clarice Starling pede ajuda ao brilhante e perigoso Hannibal Lecter para capturar um assassino em série.",
+    "publico_alvo": "quem gosta de suspense psicológico",
+    "tempo_leitura": "medio (cerca de 350 paginas)",
+    "nivel": "intermediario",
+    "avaliacao": 4.5
+  },
+  {
+    "id": 22,
+    "titulo": "It: A Coisa",
+    "autor": "Stephen King",
+    "genero": "Terror",
+    "tags": [
+      "medo",
+      "infancia",
+      "palhaco",
+      "sobrenatural",
+      "assustador"
+    ],
+    "sinopse": "Um grupo de amigos enfrenta na infância e na vida adulta uma entidade maligna que assombra a cidade de Derry.",
+    "publico_alvo": "leitores de terror que aguentam livros longos",
+    "tempo_leitura": "longo (mais de 1000 paginas)",
+    "nivel": "avancado",
+    "avaliacao": 4.6
+  },
+  {
+    "id": 23,
+    "titulo": "Pequeno Príncipe",
+    "autor": "Antoine de Saint-Exupéry",
+    "genero": "Ficcao",
+    "tags": [
+      "curto",
+      "filosofico",
+      "leve",
+      "classico",
+      "amizade",
+      "reflexivo"
+    ],
+    "sinopse": "Um piloto encontra no deserto um menino de outro planeta que fala sobre amor, amizade e o essencial.",
+    "publico_alvo": "todas as idades",
+    "tempo_leitura": "curto (cerca de 100 paginas)",
+    "nivel": "iniciante",
+    "avaliacao": 4.8
+  },
+  {
+    "id": 24,
+    "titulo": "O Poder do Hábito",
+    "autor": "Charles Duhigg",
+    "genero": "Desenvolvimento pessoal",
+    "tags": [
+      "habitos",
+      "produtividade",
+      "mudanca",
+      "psicologia",
+      "pratico"
+    ],
+    "sinopse": "Explica como os hábitos se formam no cérebro e como transformá-los em casa, no trabalho e na vida.",
+    "publico_alvo": "quem quer mudar rotinas",
+    "tempo_leitura": "medio (cerca de 400 paginas)",
+    "nivel": "iniciante",
+    "avaliacao": 4.5
+  },
+  {
+    "id": 25,
+    "titulo": "Pai Rico, Pai Pobre",
+    "autor": "Robert Kiyosaki",
+    "genero": "Negocios",
+    "tags": [
+      "dinheiro",
+      "financas",
+      "investimento",
+      "empreendedorismo",
+      "pratico"
+    ],
+    "sinopse": "Contrasta duas visões sobre dinheiro e apresenta ideias de educação financeira e independência.",
+    "publico_alvo": "iniciantes em finanças pessoais",
+    "tempo_leitura": "medio (cerca de 250 paginas)",
+    "nivel": "iniciante",
+    "avaliacao": 4.2
+  },
+  {
+    "id": 26,
+    "titulo": "Neuromancer",
+    "autor": "William Gibson",
+    "genero": "Ficcao cientifica",
+    "tags": [
+      "hackers",
+      "ciberpunk",
+      "futuro",
+      "tecnologia",
+      "distopia",
+      "denso"
+    ],
+    "sinopse": "Case, um hacker decadente, é recrutado para uma invasão impossível no ciberespaço.",
+    "publico_alvo": "fãs de ciberpunk",
+    "tempo_leitura": "medio (cerca de 300 paginas)",
+    "nivel": "avancado",
+    "avaliacao": 4.1
+  },
+  {
+    "id": 27,
+    "titulo": "A Culpa é das Estrelas",
+    "autor": "John Green",
+    "genero": "Romance",
+    "tags": [
+      "adolescentes",
+      "emocionante",
+      "doenca",
+      "amor",
+      "leve",
+      "juvenil"
+    ],
+    "sinopse": "Hazel e Gus, dois adolescentes com câncer, vivem um romance intenso e inesquecível.",
+    "publico_alvo": "jovens e adultos que gostam de romance emocionante",
+    "tempo_leitura": "medio (cerca de 300 paginas)",
+    "nivel": "iniciante",
+    "avaliacao": 4.4
+  },
+  {
+    "id": 28,
+    "titulo": "Sapiens",
+    "autor": "Yuval Noah Harari",
+    "genero": "Historia",
+    "tags": [
+      "humanidade",
+      "evolucao",
+      "sociedade",
+      "divulgacao",
+      "reflexivo"
+    ],
+    "sinopse": "Percorre a história da espécie humana, da Revolução Cognitiva até os dias atuais.",
+    "publico_alvo": "curiosos sobre história e sociedade",
+    "tempo_leitura": "longo (mais de 500 paginas)",
+    "nivel": "intermediario",
+    "avaliacao": 4.6
+  },
+  {
+    "id": 29,
+    "titulo": "Garota Exemplar",
+    "autor": "Gillian Flynn",
+    "genero": "Suspense",
+    "tags": [
+      "psicologico",
+      "reviravolta",
+      "casamento",
+      "mistério",
+      "sombrio"
+    ],
+    "sinopse": "No dia do aniversário de casamento, Amy desaparece e o marido vira o principal suspeito.",
+    "publico_alvo": "quem gosta de suspense com reviravoltas",
+    "tempo_leitura": "medio (cerca de 420 paginas)",
+    "nivel": "intermediario",
+    "avaliacao": 4.3
+  },
+  {
+    "id": 30,
+    "titulo": "Mindset",
+    "autor": "Carol Dweck",
+    "genero": "Desenvolvimento pessoal",
+    "tags": [
+      "mentalidade",
+      "carreira",
+      "aprendizado",
+      "motivacao",
+      "pratico"
+    ],
+    "sinopse": "Mostra como a mentalidade de crescimento influencia aprendizado, carreira e relacionamentos.",
+    "publico_alvo": "quem busca desenvolvimento e motivação",
+    "tempo_leitura": "medio (cerca de 300 paginas)",
+    "nivel": "iniciante",
+    "avaliacao": 4.3
   }
 ]
