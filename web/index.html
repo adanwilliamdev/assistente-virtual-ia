@@ -73,6 +73,12 @@ form button:disabled{opacity:.5}
 @media(prefers-reduced-motion:reduce){.dots span{animation:none}.book{transition:none}}
 @media(max-width:560px){.cards,.cards.n1,.cards.n2,.grid{grid-template-columns:1fr}.capa{height:84px;font-size:2.3rem}nav{margin-left:0}}
 </style>
+<link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon.svg"><meta name="theme-color" content="#f7c61a">
+<style>
+.acoes{display:flex;gap:.25rem}.acoes button{background:none;border:0;cursor:pointer;font-size:1rem;padding:.1rem .3rem}
+.book h3[data-det]{cursor:pointer}#det{border:0;border-radius:14px;max-width:520px;width:92%;padding:1.2rem;background:var(--bg,#fff);color:inherit;box-shadow:0 10px 40px #0005}
+#det::backdrop{background:#0006}#det .par{display:flex;flex-direction:column;gap:.4rem;margin-top:.6rem}
+</style>
 </head>
 <body>
 <header>
@@ -83,6 +89,7 @@ form button:disabled{opacity:.5}
     <nav role="tablist">
       <button role="tab" aria-selected="true" data-tab="chat">Conversa</button>
       <button role="tab" aria-selected="false" data-tab="cat">Catálogo</button>
+      <button role="tab" aria-selected="false" data-tab="lista">Minha lista</button>
     </nav>
     <p class="tag">Sem ideia do que ler? Descreva o clima e eu acho o livro.</p>
   </div>
@@ -96,6 +103,7 @@ form button:disabled{opacity:.5}
       <button id="enviar">Enviar</button>
     </form>
   </section>
+  <section id="lista"><div class="grid" id="gridlista"></div></section>
   <section id="cat">
     <div class="filtros">
       <select id="fg" aria-label="Gênero"><option value="">Todos os gêneros</option></select>
@@ -104,9 +112,13 @@ form button:disabled{opacity:.5}
     <div id="catalogo"><div class="grid" id="grid"></div></div>
   </section>
 </main>
+<dialog id="det"></dialog>
 <script>
 const $ = s => document.querySelector(s);
 const feed = $('#feed'), historico = [];
+const uid = localStorage.uid || (localStorage.uid = (crypto.randomUUID?.() || Date.now() + '' + Math.random()).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 36).padEnd(8, 'x'));
+const api = (p, o = {}) => fetch(p, {...o, headers: {...(o.headers || {}), 'X-Uid': uid, 'Content-Type': 'application/json'}});
+let salvos = new Set();
 const esc = t => t.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rich = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 
@@ -132,13 +144,14 @@ function cardHTML(l, pos) {
     <div class="capa" aria-hidden="true">${emoji}${rank ? `<span class="rank">${rank}</span>` : ''}</div>
     <div class="corpo">
       <div class="pills"><span class="pill">${esc(gNome(l.genero))}</span><span class="pill n">${NIVEL[l.nivel] || esc(l.nivel)}</span></div>
-      <h3>${esc(l.titulo)}</h3>
+      <h3 data-det="${l.id}">${esc(l.titulo)}</h3>
       <div class="by">${esc(l.autor)}</div>
       <p class="sin">${esc(l.sinopse)}</p>
       ${chat && l.motivos?.length ? `<div class="why pills">Combina por: ${l.motivos.map(m => `<span class="pill">${esc(m)}</span>`).join('')}</div>` : ''}
       <div class="rod">
         <div class="meta"><span class="nota">★ ${l.avaliacao}</span><span>${esc(tempo(l.tempo_leitura))}</span></div>
         <button class="link" data-similar="${l.id}">Quero algo parecido</button>
+        <span class="acoes"><button data-save="${l.id}" title="${salvos.has(l.id) ? 'Remover da lista' : 'Salvar na lista'}">${salvos.has(l.id) ? '♥' : '♡'}</button>${chat ? `<button data-vote="1:${l.id}" title="Gostei">👍</button><button data-vote="-1:${l.id}" title="Não quero este">👎</button>` : ''}</span>
       </div>
     </div></article>`;
 }
@@ -160,7 +173,7 @@ async function enviar(exibir, consulta = exibir, excluir = null) {
   const espera = addMsg('bot', '<span class="dots"><span></span><span></span><span></span></span>');
   $('#enviar').disabled = true;
   try {
-    const r = await fetch('/api/chat', {method: 'POST', headers: {'Content-Type': 'application/json'},
+    const r = await api('/api/chat', {method: 'POST',
       body: JSON.stringify({mensagem: consulta, historico, excluir_id: excluir})});
     if (!r.ok) throw new Error();
     const d = await r.json();
@@ -184,7 +197,36 @@ $('#form').onsubmit = e => {
 };
 
 let catalogo = [];
-document.body.addEventListener('click', e => {
+async function carregarLista() {
+  const d = await (await api('/api/lista')).json();
+  salvos = new Set(d.ids);
+  $('#gridlista').innerHTML = d.livros.map(l => cardHTML(l)).join('') || '<p>Sua lista está vazia. Toque em ♡ nos livros que quiser ler.</p>';
+}
+async function detalhes(id) {
+  const l = await (await fetch('/api/livros/' + id)).json();
+  $('#det').innerHTML = `<h2>${esc(l.titulo)}</h2><div class="by">${esc(l.autor)} • ${esc(gNome(l.genero))} • ★ ${l.avaliacao}</div><p>${esc(l.sinopse)}</p>
+    <p><em>${esc(l.publico_alvo || '')}</em></p><strong>Livros parecidos</strong><div class="par">${l.parecidos.map(p => `<button class="link" data-det="${p.id}">${esc(p.titulo)} — ${esc(p.autor)}</button>`).join('')}</div>
+    <p><button class="link" onclick="$('#det').close()">Fechar</button></p>`;
+  $('#det').open || $('#det').showModal();
+}
+document.body.addEventListener('click', async e => {
+  const dt = e.target.closest('[data-det]');
+  if (dt) return detalhes(dt.dataset.det);
+  const sv = e.target.closest('[data-save]');
+  if (sv) {
+    const id = +sv.dataset.save, tem = salvos.has(id);
+    await api(tem ? '/api/lista/' + id : '/api/lista', tem ? {method: 'DELETE'} : {method: 'POST', body: JSON.stringify({id})});
+    await carregarLista();
+    document.querySelectorAll(`[data-save="${id}"]`).forEach(b => b.textContent = salvos.has(id) ? '♥' : '♡');
+    return;
+  }
+  const vt = e.target.closest('[data-vote]');
+  if (vt) {
+    const [voto, id] = vt.dataset.vote.split(':').map(Number);
+    await api('/api/feedback', {method: 'POST', body: JSON.stringify({id, voto})});
+    vt.closest('.acoes').innerHTML = voto > 0 ? '<span>Obrigado! Vou priorizar esse estilo.</span>' : '<span>Ok, não indico mais este.</span>';
+    return;
+  }
   const b = e.target.closest('[data-similar]');
   const l = b && catalogo.find(x => x.id == b.dataset.similar);
   if (!l) return;
@@ -195,6 +237,7 @@ document.body.addEventListener('click', e => {
 function mostrar(aba) {
   document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === aba));
   document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === aba));
+  if (aba === 'lista') carregarLista();
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => mostrar(b.dataset.tab));
 
@@ -217,10 +260,16 @@ $('#fg').onchange = $('#fn').onchange = carregarCatalogo;
   $('#chips').appendChild(b);
 });
 
+const sur = document.createElement('button');
+sur.type = 'button'; sur.textContent = '🎲 Surpreenda-me';
+sur.onclick = async () => { addMsg('user', 'Surpreenda-me'); const l = await (await fetch('/api/surpreenda')).json(); addMsg('bot', 'Que tal este?', [l]); };
+$('#chips').appendChild(sur);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+
 fetch('/api/status').then(r => r.json()).then(s => {
   $('#modo').textContent = (s.modo === 'ia' ? 'IA generativa' : 'Modo local') + ' • ' + s.total_livros + ' livros';
 }).catch(() => $('#modo').textContent = 'offline');
-carregarCatalogo();
+carregarLista().then(carregarCatalogo);
 addMsg('bot', 'Oi! Eu sou o <strong>LivroCerto</strong> 👋\nMe conte o que você quer ler — gênero, clima, tamanho ou nível — e eu indico até 3 livros.');
 </script>
 </body>
