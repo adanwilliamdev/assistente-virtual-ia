@@ -12,7 +12,9 @@ entre o pedido da pessoa e os campos de cada livro. Melhorias desta versão:
 """
 
 import json
+import math
 import re
+from collections import Counter
 import unicodedata
 from pathlib import Path
 
@@ -115,7 +117,32 @@ def pontuar_livro(tokens: set[str], livro: dict, palavras: set[str] | None = Non
     return {"conteudo": conteudo, "bonus": bonus, "motivos": motivos}
 
 
-def buscar(pergunta: str, livros: list[dict], top_k: int = 3, excluir_ids: set | None = None) -> list[dict]:
+def _termos(texto: str) -> list[str]:
+    """Radicais + 4-gramas de caracteres: tolera variações (\"emocionante\" ~ \"emocao\")."""
+    toks = tokenizar(texto)
+    return toks + [t[i:i + 4] for t in toks for i in range(len(t) - 3)]
+
+
+def similaridades(pergunta: str, livros: list[dict]) -> dict:
+    """Similaridade de cosseno TF-IDF (id do livro -> 0..1), sem dependências externas."""
+    docs = {l["id"]: Counter(_termos(" ".join(l["tags"] * 2) + " " + l["genero"] + " " + l["sinopse"]
+                                     + " " + l.get("publico_alvo", ""))) for l in livros}
+    df = Counter(t for d in docs.values() for t in d)
+    n = len(docs)
+    idf = lambda t: math.log((n + 1) / (df.get(t, 0) + 1)) + 1
+    q = Counter(_termos(pergunta))
+    vq = {t: c * idf(t) for t, c in q.items()}
+    nq = math.sqrt(sum(v * v for v in vq.values())) or 1
+    saida = {}
+    for i, d in docs.items():
+        vd = {t: c * idf(t) for t, c in d.items()}
+        nd = math.sqrt(sum(v * v for v in vd.values())) or 1
+        saida[i] = sum(v * vd.get(t, 0) for t, v in vq.items()) / (nq * nd)
+    return saida
+
+
+def buscar(pergunta: str, livros: list[dict], top_k: int = 3, excluir_ids: set | None = None,
+           afinidade: dict | None = None) -> list[dict]:
     """
     Retorna até top_k resultados {'livro','pontuacao','termos_usados','motivos'},
     do mais para o menos relevante. Livros abaixo de PONTUACAO_MINIMA não entram.
@@ -126,15 +153,19 @@ def buscar(pergunta: str, livros: list[dict], top_k: int = 3, excluir_ids: set |
     palavras = set(normalizar(pergunta).split())
     excluir_ids = excluir_ids or set()
 
+    sim = similaridades(pergunta, livros)
+    afinidade = afinidade or {}
     resultados = []
     for livro in livros:
         if livro["id"] in excluir_ids:
             continue
         p = pontuar_livro(tokens, livro, palavras)
-        if p["conteudo"] >= PONTUACAO_MINIMA:
+        s = sim.get(livro["id"], 0)
+        # aceita match por palavras-chave, ou por similaridade semântica forte com algum sinal textual
+        if p["conteudo"] >= PONTUACAO_MINIMA or (p["conteudo"] >= 1 and s >= 0.25):
             resultados.append({
                 "livro": livro,
-                "pontuacao": p["conteudo"] + p["bonus"],
+                "pontuacao": p["conteudo"] + p["bonus"] + round(5 * s) + afinidade.get(livro["genero"], 0),
                 "termos_usados": set(p["motivos"]),
                 "motivos": p["motivos"],
             })
