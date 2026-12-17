@@ -82,6 +82,15 @@ ele nunca vê a base inteira e é instruído a não recomendar nada fora dela
 - Avaliação (`python src/avaliar.py`): hit@1 75% → 82%, recusas corretas 50% → 100%,
   com 3 casos de teste novos mais difíceis.
 
+## Novidades da evolução
+- Base ampliada de 18 para 30 livros; sinônimos de romance (`romântico` → romance).
+- API nova: `GET /api/livros/<id>` (detalhes + parecidos), `GET /api/surpreenda?genero=`,
+  `GET|POST /api/lista` e `DELETE /api/lista/<id>` (lista de leitura persistida em `data/lista.json`),
+  `GET /api/health`.
+- Modo IA com contexto das mensagens anteriores, timeout e retentativas.
+- Limite de requisições por IP no chat (`LIVROCERTO_LIMITE`, padrão 30/min).
+- Testes: `python -m unittest discover -s tests`. Docker: `docker build -t livrocerto . && docker run -p 8000:8000 livrocerto`.
+
 ## Como avaliar
 ```bash
 python src/avaliar.py
