@@ -1,276 +1,213 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<title>LivroCerto — Qual livro ler agora?</title>
-<meta name="description" content="Assistente virtual que recomenda o seu próximo livro.">
-<style>
-:root{--bg:#0a0a0c;--panel:#131316;--card:#1a1a1f;--card2:#212128;--line:#2b2b33;--ink:#f4f2ea;--mute:#9b9aa8;--y:#f7c61a;--y2:#e5b100;--yink:#171200;color-scheme:dark}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito","Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column}
-h1,h3{font-family:ui-rounded,"SF Pro Rounded","Nunito","Trebuchet MS",system-ui,sans-serif}
-header{border-bottom:1px solid var(--line);background:#101013;padding:16px max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left))}
-.top{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.logo{width:28px;height:28px}
-h1{margin:0;font-size:1.6rem;letter-spacing:-.02em;font-weight:800;color:var(--y)}
-.badge{font-size:.72rem;font-weight:800;padding:3px 11px;border-radius:99px;background:#f7c61a1f;border:1px solid #f7c61a40;color:var(--y)}
-.tag{flex-basis:100%;margin:0;color:var(--mute);font-size:.95rem}
-nav{margin-left:auto;display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);padding:4px;border-radius:99px}
-nav button{border:0;background:none;color:var(--mute);padding:7px 18px;border-radius:99px;font:inherit;font-size:.9rem;font-weight:800;cursor:pointer}
-nav button[aria-selected=true]{background:linear-gradient(135deg,var(--y),var(--y2));color:var(--yink)}
-main{flex:1;min-height:0;width:100%;max-width:1040px;margin:14px auto 0;display:flex;flex-direction:column;padding:0 12px 12px}
-section{display:none;flex:1;min-height:0;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:24px;overflow:hidden}
-section.on{display:flex}
-#feed,#catalogo{flex:1;overflow-y:auto;padding:18px}
-.row{display:flex;gap:10px;margin:0 0 18px;align-items:flex-start}
-.row.user{justify-content:flex-end}
-.av{flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--y),var(--y2));display:grid;place-items:center;font-size:1rem}
-.body{flex:1;min-width:0}
-.row.user .txt{max-width:80%}
-.txt{display:inline-block;background:var(--card);border:1px solid var(--line);padding:10px 15px;border-radius:6px 20px 20px 20px;white-space:pre-wrap;word-wrap:break-word}
-.user .txt{background:linear-gradient(135deg,var(--y),var(--y2));color:var(--yink);border:0;border-radius:20px 6px 20px 20px;font-weight:800}
-.cards,.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
-.cards{margin-top:12px}
-.cards.n1{grid-template-columns:minmax(210px,300px)}
-.cards.n2{grid-template-columns:repeat(2,minmax(210px,300px))}
-.book{--c1:hsl(var(--h) 70% 48%);--c2:hsl(calc(var(--h) + 40) 75% 28%);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .15s,border-color .15s}
-.book:hover{transform:translateY(-3px);border-color:hsl(var(--h) 60% 50%)}
-.book.top{border-color:var(--y);box-shadow:0 0 0 1px var(--y),0 8px 28px #f7c61a1f}
-.capa{position:relative;height:104px;display:grid;place-items:center;font-size:2.9rem;background:radial-gradient(circle at 80% 15%,#ffffff30,#0000 45%),linear-gradient(150deg,var(--c1),var(--c2))}
-.capa::after{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:#00000040}
-.rank{position:absolute;top:10px;right:10px;font-size:.72rem;font-weight:800;padding:2px 10px;border-radius:99px;background:#000000a6;color:#fff;backdrop-filter:blur(4px)}
-.top .rank{background:var(--y);color:var(--yink)}
-.corpo{display:flex;flex-direction:column;gap:6px;padding:13px 14px 14px;flex:1}
-.book h3{margin:2px 0 0;font-size:1.08rem;line-height:1.2}
-.by{color:var(--mute);font-size:.84rem;margin-top:-4px}
-.sin{margin:0;font-size:.86rem;color:#d6d4cc;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.pill{font-size:.7rem;font-weight:800;padding:2px 9px;border-radius:99px;background:hsl(var(--h) 55% 20%);color:hsl(var(--h) 90% 76%)}
-.pill.n{background:var(--card2);color:var(--mute);font-weight:700}
-.why{padding-top:8px;border-top:1px dashed var(--line);font-size:.78rem;color:var(--mute)}
-.why .pill{background:#f7c61a1a;color:var(--y);font-weight:700}
-.rod{margin-top:auto;padding-top:10px;display:flex;flex-direction:column;gap:9px}
-.meta{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--mute)}
-.nota{font-weight:800;font-size:.95rem;color:var(--y)}
-.link{width:100%;background:none;border:1.5px solid #f7c61a66;color:var(--y);padding:7px;border-radius:12px;font:inherit;font-size:.84rem;font-weight:800;cursor:pointer}
-.link:hover{background:var(--y);color:var(--yink)}
-.chips{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 12px}
-.chips button{border:1px solid #f7c61a40;background:#f7c61a14;color:var(--y);padding:6px 13px;border-radius:99px;font:inherit;font-size:.84rem;font-weight:700;cursor:pointer}
-.chips button:hover{background:#f7c61a2e}
-form{display:flex;gap:8px;padding:12px 14px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
-input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 16px}
-form input{flex:1;min-width:0}
-input:focus,select:focus,button:focus-visible{outline:2px solid var(--y);outline-offset:2px}
-form button{border:0;background:linear-gradient(135deg,var(--y),var(--y2));color:var(--yink);font:inherit;font-weight:800;padding:0 24px;border-radius:14px;cursor:pointer}
-form button:disabled{opacity:.5}
-.filtros{display:flex;gap:8px;padding:16px 18px 0;flex-wrap:wrap}
-.dots span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--y);animation:b 1s infinite}
-.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
-@keyframes b{0%,60%,100%{opacity:.25}30%{opacity:1}}
-@media(prefers-reduced-motion:reduce){.dots span{animation:none}.book{transition:none}}
-@media(max-width:560px){.cards,.cards.n1,.cards.n2,.grid{grid-template-columns:1fr}.capa{height:84px;font-size:2.3rem}nav{margin-left:0}}
-</style>
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LivroCerto — seu assistente de leitura</title>
 <link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon.svg"><meta name="theme-color" content="#f7c61a">
 <style>
-.acoes{display:flex;gap:.25rem}.acoes button{background:none;border:0;cursor:pointer;font-size:1rem;padding:.1rem .3rem}
-.book h3[data-det]{cursor:pointer}#det{border:0;border-radius:14px;max-width:520px;width:92%;padding:1.2rem;background:var(--bg,#fff);color:inherit;box-shadow:0 10px 40px #0005}
-#det::backdrop{background:#0006}#det .par{display:flex;flex-direction:column;gap:.4rem;margin-top:.6rem}
-</style>
-</head>
-<body>
-<header>
-  <div class="top">
-    <svg class="logo" viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="7" width="15" height="15" rx="3" fill="#f7c61a"/><rect x="10" y="3" width="15" height="15" rx="3" fill="#e5b100" opacity=".9"/></svg>
-    <h1>LivroCerto</h1>
-    <span class="badge" id="modo">…</span>
-    <nav role="tablist">
-      <button role="tab" aria-selected="true" data-tab="chat">Conversa</button>
-      <button role="tab" aria-selected="false" data-tab="cat">Catálogo</button>
-      <button role="tab" aria-selected="false" data-tab="lista">Minha lista</button>
-    </nav>
-    <p class="tag">Sem ideia do que ler? Descreva o clima e eu acho o livro.</p>
-  </div>
-</header>
-<main>
-  <section id="chat" class="on">
-    <div id="feed" aria-live="polite"></div>
-    <div class="chips" id="chips"></div>
-    <form id="form">
-      <input id="msg" autocomplete="off" maxlength="500" placeholder="Ex.: algo leve de fantasia com aventura" aria-label="Descreva o livro que procura">
-      <button id="enviar">Enviar</button>
-    </form>
-  </section>
-  <section id="lista"><div class="grid" id="gridlista"></div></section>
-  <section id="cat">
-    <div class="filtros">
-      <select id="fg" aria-label="Gênero"><option value="">Todos os gêneros</option></select>
-      <select id="fn" aria-label="Nível"><option value="">Todos os níveis</option></select>
-    </div>
-    <div id="catalogo"><div class="grid" id="grid"></div></div>
-  </section>
-</main>
-<dialog id="det"></dialog>
+:root{--bg:#fffaf0;--card:#fff;--tx:#1f1a12;--mut:#6b6254;--br:#eadfc6;--pri:#f7c61a;--pri2:#e5b100;--ok:#2e7d32;--err:#c62828}
+@media(prefers-color-scheme:dark){:root{--bg:#16130d;--card:#221d14;--tx:#f4ecd8;--mut:#a89d86;--br:#3a3222}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:.7rem 1rem;border-bottom:1px solid var(--br);position:sticky;top:0;background:var(--bg);z-index:5}
+.brand{font-weight:800;font-size:1.2rem;color:var(--tx);text-decoration:none}.brand span{color:var(--pri2)}
+nav{display:flex;gap:.2rem;flex:1;flex-wrap:wrap}nav a{padding:.35rem .8rem;border-radius:99px;color:var(--mut);text-decoration:none;font-weight:600}
+nav a.on{background:var(--pri);color:#1f1a12}.eu{display:flex;gap:.5rem;align-items:center}
+.av{width:34px;height:34px;border-radius:50%;background:var(--pri);color:#1f1a12;display:grid;place-items:center;font-weight:800;text-decoration:none}
+main{max-width:1000px;margin:0 auto;padding:1rem}h2{margin:.2rem 0 1rem}
+.btn,button.btn{background:var(--pri);color:#1f1a12;border:0;border-radius:10px;padding:.55rem 1rem;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.sec{background:transparent;border:1px solid var(--br);color:var(--tx)}.btn.perigo{background:var(--err);color:#fff}
+.link{background:none;border:0;color:var(--pri2);cursor:pointer;font-weight:600;padding:0}
+input,select,textarea{width:100%;padding:.55rem .7rem;border:1px solid var(--br);border-radius:10px;background:var(--card);color:var(--tx);font:inherit}
+label{display:block;font-weight:600;margin:.7rem 0 .2rem}.box{background:var(--card);border:1px solid var(--br);border-radius:16px;padding:1.2rem;max-width:460px;margin:1rem auto}
+.err{color:var(--err);min-height:1.3em}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
+.book{background:var(--card);border:1px solid var(--br);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.book.top{border-color:var(--pri2);box-shadow:0 0 0 2px var(--pri)}
+.capa{height:84px;display:grid;place-items:center;font-size:2.2rem;position:relative;background:linear-gradient(135deg,hsl(var(--h) 70% 80%),hsl(var(--h) 60% 62%))}
+.rank{position:absolute;top:6px;left:8px;font-size:.72rem;font-weight:700;background:#fffc;color:#222;padding:.1rem .5rem;border-radius:99px}
+.corpo{padding:.8rem;display:flex;flex-direction:column;gap:.3rem;flex:1}.corpo h3{margin:.2rem 0 0;font-size:1.05rem;cursor:pointer}
+.by{color:var(--mut);font-size:.88rem}.sin{font-size:.88rem;margin:.2rem 0;flex:1}.pills{display:flex;gap:.3rem;flex-wrap:wrap}
+.pill{font-size:.72rem;padding:.1rem .55rem;border-radius:99px;background:color-mix(in srgb,var(--pri) 30%,transparent)}.pill.n{background:var(--br)}
+.rod{display:flex;justify-content:space-between;align-items:center;gap:.4rem;font-size:.82rem;color:var(--mut)}
+.acoes button{background:none;border:0;cursor:pointer;font-size:1.05rem}
+#feed{height:55vh;overflow:auto;display:flex;flex-direction:column;gap:.8rem;padding:.3rem}.row{display:flex;gap:.5rem}.row.user{justify-content:flex-end}
+.txt{background:var(--card);border:1px solid var(--br);padding:.6rem .9rem;border-radius:14px;white-space:pre-wrap;max-width:90%}.row.user .txt{background:var(--pri);color:#1f1a12;border:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.7rem;margin-top:.6rem}.body{flex:1;min-width:0}
+.chips{display:flex;gap:.4rem;flex-wrap:wrap;margin:.7rem 0}.chips button{border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:99px;padding:.3rem .8rem;cursor:pointer}
+form.chat{display:flex;gap:.5rem}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin-bottom:1rem}
+.stat{background:var(--card);border:1px solid var(--br);border-radius:14px;padding:.8rem}.stat b{font-size:1.6rem;display:block}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:.4rem;border-bottom:1px solid var(--br);text-align:left}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.chk{display:flex;gap:.4rem;flex-wrap:wrap}.chk label{display:inline-flex;gap:.3rem;align-items:center;font-weight:500;margin:0;border:1px solid var(--br);border-radius:99px;padding:.2rem .7rem}.chk input{width:auto}
+.tabs{display:flex;gap:.4rem;margin-bottom:.5rem}#det{border:0;border-radius:16px;max-width:520px;width:92%;padding:1.2rem;background:var(--card);color:var(--tx)}#det::backdrop{background:#0007}
+#toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:.5rem 1rem;border-radius:10px;opacity:0;transition:.3s;pointer-events:none}#toast.on{opacity:1}
+@media(max-width:560px){.g2{grid-template-columns:1fr}}
+</style></head>
+<body><header id="top"></header><main id="app"></main><dialog id="det"></dialog><div id="toast"></div>
 <script>
 const $ = s => document.querySelector(s);
-const feed = $('#feed'), historico = [];
-const uid = localStorage.uid || (localStorage.uid = (crypto.randomUUID?.() || Date.now() + '' + Math.random()).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 36).padEnd(8, 'x'));
-const api = (p, o = {}) => fetch(p, {...o, headers: {...(o.headers || {}), 'X-Uid': uid, 'Content-Type': 'application/json'}});
-let salvos = new Set();
-const esc = t => t.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rich = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = localStorage.uid || (localStorage.uid = (crypto.randomUUID?.() || Date.now() + 'x' + Math.random()).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 36).padEnd(8, 'x'));
+let token = localStorage.tk || '', user = null, salvos = new Set(), chatNode = null; const historico = [];
+const api = (p, o = {}) => fetch(p, {...o, headers: {'Content-Type': 'application/json', 'X-Uid': uid, ...(token ? {Authorization: 'Bearer ' + token} : {})}});
+async function J(p, o) { const r = await api(p, o); const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.erro || 'Algo deu errado'); return d; }
+const post = (p, b) => J(p, {method: 'POST', body: JSON.stringify(b)});
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2500); }
 
-// gênero -> [matiz da capa, emoji, nome exibido]
-const G = {
-  'Fantasia':[265,'🐉'], 'Terror':[350,'👻'], 'Romance':[330,'💌'], 'Suspense':[200,'🕵️'],
-  'Ficcao cientifica':[185,'🚀','Ficção científica'], 'Negocios':[38,'💼','Negócios'],
-  'Desenvolvimento pessoal':[150,'🌱'], 'Historia':[22,'🏛️','História'], 'Distopia':[285,'🏙️'],
-  'Classico':[48,'📜','Clássico'], 'Classico brasileiro':[125,'🌴','Clássico brasileiro'],
-  'Drama':[310,'🎭'], 'Drama historico':[12,'⏳','Drama histórico'], 'Ficcao':[225,'📖','Ficção'], 'Biografia':[95,'🧭']
-};
-const gi = g => G[g] || [(g.length * 47) % 360, '📚'];
-const gNome = g => gi(g)[2] || g;
-const NIVEL = {iniciante:'Iniciante', intermediario:'Intermediário', avancado:'Avançado'};
-const tempo = t => t.replace('medio','Médio').replace('curto','Curto').replace('longo','Longo').replace('paginas','páginas');
+const EMO = {Fantasia:'🐉', Terror:'👻', Romance:'💌', Suspense:'🕵️', 'Ficcao cientifica':'🚀', Negocios:'💼', 'Desenvolvimento pessoal':'🌱', Historia:'🏛️', Distopia:'🏙️'};
+const hue = g => [...g].reduce((a, c) => a + c.charCodeAt(0) * 7, 0) % 360;
+const gNome = g => g.replace('Ficcao', 'Ficção').replace('cientifica', 'científica').replace('Negocios', 'Negócios').replace('Historia', 'História').replace('Classico', 'Clássico').replace('historico', 'histórico');
+const NIVEL = {iniciante: 'Iniciante', intermediario: 'Intermediário', avancado: 'Avançado'};
+const tempo = t => t.replace('medio', 'Médio').replace('curto', 'Curto').replace('longo', 'Longo').replace('paginas', 'páginas');
 
-// pos: posição no ranking (só no chat); undefined no catálogo
-function cardHTML(l, pos) {
-  const [h, emoji] = gi(l.genero);
-  const chat = pos !== undefined;
-  const rank = chat ? (pos === 0 ? '★ Melhor match' : `${pos + 1}ª opção`) : '';
-  return `<article class="book${pos === 0 ? ' top' : ''}" style="--h:${h}">
-    <div class="capa" aria-hidden="true">${emoji}${rank ? `<span class="rank">${rank}</span>` : ''}</div>
-    <div class="corpo">
-      <div class="pills"><span class="pill">${esc(gNome(l.genero))}</span><span class="pill n">${NIVEL[l.nivel] || esc(l.nivel)}</span></div>
-      <h3 data-det="${l.id}">${esc(l.titulo)}</h3>
-      <div class="by">${esc(l.autor)}</div>
-      <p class="sin">${esc(l.sinopse)}</p>
-      ${chat && l.motivos?.length ? `<div class="why pills">Combina por: ${l.motivos.map(m => `<span class="pill">${esc(m)}</span>`).join('')}</div>` : ''}
-      <div class="rod">
-        <div class="meta"><span class="nota">★ ${l.avaliacao}</span><span>${esc(tempo(l.tempo_leitura))}</span></div>
-        <button class="link" data-similar="${l.id}">Quero algo parecido</button>
-        <span class="acoes"><button data-save="${l.id}" title="${salvos.has(l.id) ? 'Remover da lista' : 'Salvar na lista'}">${salvos.has(l.id) ? '♥' : '♡'}</button>${chat ? `<button data-vote="1:${l.id}" title="Gostei">👍</button><button data-vote="-1:${l.id}" title="Não quero este">👎</button>` : ''}</span>
-      </div>
-    </div></article>`;
+function card(l, pos) {
+  const chat = pos !== undefined, s = salvos.has(l.id);
+  return `<article class="book${pos === 0 ? ' top' : ''}"><div class="capa" style="--h:${hue(l.genero)}">${EMO[l.genero] || '📚'}${chat ? `<span class="rank">${pos === 0 ? '★ Melhor match' : (pos + 1) + 'ª opção'}</span>` : ''}</div>
+  <div class="corpo"><div class="pills"><span class="pill">${esc(gNome(l.genero))}</span><span class="pill n">${NIVEL[l.nivel] || esc(l.nivel)}</span></div>
+  <h3 data-det="${l.id}">${esc(l.titulo)}</h3><div class="by">${esc(l.autor)}</div><p class="sin">${esc(l.sinopse)}</p>
+  ${chat && l.motivos?.length ? `<div class="pills">Combina por: ${l.motivos.map(m => `<span class="pill">${esc(m)}</span>`).join('')}</div>` : ''}
+  <div class="rod"><span>★ ${l.avaliacao} · ${esc(tempo(l.tempo_leitura))}</span><span class="acoes"><button data-save="${l.id}" title="Salvar na lista">${s ? '♥' : '♡'}</button>${chat ? `<button data-vote="1:${l.id}" title="Gostei">👍</button><button data-vote="-1:${l.id}" title="Não quero este">👎</button>` : ''}</span></div>
+  <button class="link" data-similar="${l.id}" style="text-align:left">Quero algo parecido</button></div></article>`;
 }
 
+async function carregarLista() { try { salvos = new Set((await J('/api/lista')).ids); } catch { salvos = new Set(); } }
+
+function cabecalho(r) {
+  const l = (h, n) => `<a href="#/${h}" class="${r === h ? 'on' : ''}">${n}</a>`;
+  $('#top').innerHTML = `<a class="brand" href="#/chat">Livro<span>Certo</span></a><nav>${l('chat', 'Conversa')}${l('catalogo', 'Catálogo')}${l('lista', 'Minha lista')}${user?.admin ? l('admin', 'Admin') : ''}</nav>
+  <div class="eu">${user ? `<a class="av" href="#/perfil" title="${esc(user.nome)}">${esc(user.nome[0].toUpperCase())}</a>` : '<a class="btn" href="#/login">Entrar</a>'}</div>`;
+}
+
+// ---------- CHAT ----------
 function addMsg(papel, html, livros) {
-  const d = document.createElement('div');
-  d.className = 'row ' + papel;
-  d.innerHTML = papel === 'user'
-    ? `<div class="txt">${html}</div>`
-    : `<div class="av" aria-hidden="true">📖</div><div class="body"><div class="txt">${html}</div>` +
-      (livros?.length ? `<div class="cards n${livros.length}">${livros.map((l, i) => cardHTML(l, i)).join('')}</div>` : '') + '</div>';
-  feed.appendChild(d);
-  feed.scrollTop = feed.scrollHeight;
-  return d;
+  const d = document.createElement('div'); d.className = 'row ' + papel;
+  d.innerHTML = papel === 'user' ? `<div class="txt">${html}</div>` : `<div class="body"><div class="txt">${html}</div>${livros?.length ? `<div class="cards">${livros.map(card).join('')}</div>` : ''}</div>`;
+  const f = $('#feed'); f.appendChild(d); f.scrollTop = f.scrollHeight; return d;
 }
-
 async function enviar(exibir, consulta = exibir, excluir = null) {
-  addMsg('user', esc(exibir));
-  const espera = addMsg('bot', '<span class="dots"><span></span><span></span><span></span></span>');
-  $('#enviar').disabled = true;
+  addMsg('user', esc(exibir)); const espera = addMsg('bot', '…');
   try {
-    const r = await api('/api/chat', {method: 'POST',
-      body: JSON.stringify({mensagem: consulta, historico, excluir_id: excluir})});
-    if (!r.ok) throw new Error();
-    const d = await r.json();
-    espera.remove();
-    addMsg('bot', rich(d.texto), d.livros);
-    historico.push(consulta);
-  } catch {
-    espera.remove();
-    addMsg('bot', 'Não consegui falar com o servidor. Confira se o python src/server.py está rodando e tente de novo.');
-  }
-  $('#enviar').disabled = false;
-  $('#msg').focus();
+    const d = await post('/api/chat', {mensagem: consulta, historico, excluir_id: excluir});
+    espera.remove(); addMsg('bot', esc(d.texto), d.livros); historico.push(consulta);
+  } catch (e) { espera.remove(); addMsg('bot', 'Não consegui responder agora: ' + e.message); }
+}
+function vChat() {
+  if (!chatNode) {
+    chatNode = document.createElement('div');
+    chatNode.innerHTML = `<div id="feed"></div><div class="chips" id="chips"></div><form class="chat" id="fc"><input id="msg" maxlength="500" autocomplete="off" placeholder="Ex.: algo leve de fantasia com aventura"><button class="btn">Enviar</button></form>`;
+    $('#app').replaceChildren(chatNode);
+    addMsg('bot', `Oi${user ? ', ' + esc(user.nome.split(' ')[0]) : ''}! Eu sou o LivroCerto 👋\nMe conte o que você quer ler — gênero, clima, tamanho ou nível — e eu indico até 3 livros.`);
+    ['Fantasia leve com aventura', 'Suspense psicológico', 'Algo curto para iniciantes', 'Um clássico romântico', 'Terror para ler à noite'].forEach(t => {
+      const b = document.createElement('button'); b.textContent = t; b.onclick = () => enviar(t); $('#chips').appendChild(b); });
+    const s = document.createElement('button'); s.textContent = '🎲 Surpreenda-me';
+    s.onclick = async () => { addMsg('user', 'Surpreenda-me'); addMsg('bot', 'Que tal este?', [await J('/api/surpreenda')]); }; $('#chips').appendChild(s);
+    $('#fc').onsubmit = e => { e.preventDefault(); const t = $('#msg').value.trim(); if (t) { $('#msg').value = ''; enviar(t); } };
+  } else $('#app').replaceChildren(chatNode);
 }
 
-$('#form').onsubmit = e => {
-  e.preventDefault();
-  const t = $('#msg').value.trim();
-  if (!t) return;
-  $('#msg').value = '';
-  enviar(t);
-};
-
-let catalogo = [];
-async function carregarLista() {
-  const d = await (await api('/api/lista')).json();
-  salvos = new Set(d.ids);
-  $('#gridlista').innerHTML = d.livros.map(l => cardHTML(l)).join('') || '<p>Sua lista está vazia. Toque em ♡ nos livros que quiser ler.</p>';
+// ---------- CATÁLOGO / LISTA ----------
+async function vCatalogo() {
+  $('#app').innerHTML = `<h2>Catálogo</h2><div class="g2" style="margin-bottom:1rem"><select id="fg"><option value="">Todos os gêneros</option></select><select id="fn"><option value="">Todos os níveis</option></select></div><div class="grid" id="grid"></div>`;
+  const carregar = async first => {
+    const d = await J('/api/livros?' + new URLSearchParams({genero: $('#fg').value, nivel: $('#fn').value}));
+    if (first) { d.generos.forEach(g => $('#fg').add(new Option(gNome(g), g))); d.niveis.forEach(n => $('#fn').add(new Option(NIVEL[n] || n, n))); }
+    $('#grid').innerHTML = d.livros.map(l => card(l)).join('') || '<p>Nenhum livro com esses filtros.</p>';
+  };
+  await carregar(true); $('#fg').onchange = $('#fn').onchange = () => carregar(false);
 }
+async function vLista() {
+  const d = await J('/api/lista'); salvos = new Set(d.ids);
+  $('#app').innerHTML = `<h2>Minha lista de leitura</h2>${user ? '' : '<p class="pill" style="display:inline-block">Você é visitante. <a href="#/login">Entre</a> para manter sua lista em qualquer dispositivo.</p>'}
+  <div class="grid">${d.livros.map(l => card(l)).join('') || '<p>Sua lista está vazia. Toque em ♡ nos livros que quiser ler.</p>'}</div>`;
+}
+
+// ---------- LOGIN / PERFIL ----------
+function vLogin() {
+  let modo = 'entrar';
+  const pintar = () => {
+    $('#app').innerHTML = `<div class="box"><div class="tabs"><button class="btn ${modo === 'entrar' ? '' : 'sec'}" data-m="entrar">Entrar</button><button class="btn ${modo === 'criar' ? '' : 'sec'}" data-m="criar">Criar conta</button></div>
+    <form id="fl">${modo === 'criar' ? '<label>Nome</label><input id="nome" required maxlength="60" autocomplete="name">' : ''}<label>E-mail</label><input id="email" type="email" required autocomplete="email">
+    <label>Senha${modo === 'criar' ? ' (mínimo 8 caracteres)' : ''}</label><input id="senha" type="password" required minlength="${modo === 'criar' ? 8 : 1}" autocomplete="${modo === 'criar' ? 'new-password' : 'current-password'}">
+    <p class="err" id="er"></p><button class="btn" style="width:100%">${modo === 'criar' ? 'Criar conta' : 'Entrar'}</button></form>
+    <p style="color:var(--mut);font-size:.85rem">Sua lista e seus votos de visitante são levados para a conta.</p></div>`;
+    document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { modo = b.dataset.m; pintar(); });
+    $('#fl').onsubmit = async e => {
+      e.preventDefault();
+      try {
+        const corpo = {email: $('#email').value, senha: $('#senha').value, ...(modo === 'criar' ? {nome: $('#nome').value} : {})};
+        const d = await post(modo === 'criar' ? '/api/auth/registro' : '/api/auth/login', corpo);
+        token = localStorage.tk = d.token; user = d.usuario; chatNode = null; await carregarLista(); location.hash = '#/chat';
+      } catch (er) { $('#er').textContent = er.message; }
+    };
+  }; pintar();
+}
+async function vPerfil() {
+  const d = await J('/api/livros');
+  $('#app').innerHTML = `<div class="box"><h2>Meu perfil</h2><form id="fp"><label>Nome</label><input id="nome" value="${esc(user.nome)}" maxlength="60" required>
+  <label>E-mail</label><input value="${esc(user.email)}" disabled><label>Gêneros favoritos (até 5) — ajudam nas recomendações</label>
+  <div class="chk">${d.generos.map(g => `<label><input type="checkbox" value="${esc(g)}" ${user.generos.includes(g) ? 'checked' : ''}>${esc(gNome(g))}</label>`).join('')}</div>
+  <p style="color:var(--mut)">Livros na lista: <b>${salvos.size}</b></p><button class="btn">Salvar</button> <button type="button" class="btn sec" id="sair">Sair</button></form></div>`;
+  $('#fp').onsubmit = async e => { e.preventDefault(); try { user = await post('/api/perfil', {nome: $('#nome').value, generos: [...document.querySelectorAll('.chk input:checked')].map(i => i.value)}); toast('Perfil salvo'); cabecalho('perfil'); } catch (er) { toast(er.message); } };
+  $('#sair').onclick = () => { token = ''; localStorage.removeItem('tk'); user = null; chatNode = null; salvos = new Set(); location.hash = '#/login'; };
+}
+
+// ---------- ADMIN ----------
+async function vAdmin() {
+  const [r, sr, lv] = await Promise.all([J('/api/admin/resumo'), J('/api/admin/sem-resposta'), J('/api/livros')]);
+  $('#app').innerHTML = `<h2>Painel admin</h2><div class="stats">${[['usuarios', 'Usuários'], ['itens_em_listas', 'Itens em listas'], ['votos', 'Votos'], ['sem_resposta', 'Sem resposta']].map(([k, n]) => `<div class="stat"><b>${r[k]}</b>${n}</div>`).join('')}<div class="stat"><b>${lv.livros.length}</b>Livros</div></div>
+  <div class="box" style="max-width:none"><h3>Novo livro</h3><form id="fa"><div class="g2"><div><label>Título</label><input name="titulo" required></div><div><label>Autor</label><input name="autor" required></div>
+  <div><label>Gênero</label><input name="genero" list="gs" required><datalist id="gs">${lv.generos.map(g => `<option>${esc(g)}`).join('')}</datalist></div><div><label>Tags (separadas por vírgula)</label><input name="tags" required></div>
+  <div><label>Tempo de leitura</label><input name="tempo_leitura" placeholder="medio (cerca de 300 paginas)" required></div><div><label>Nível</label><select name="nivel"><option value="iniciante">Iniciante</option><option value="intermediario">Intermediário</option><option value="avancado">Avançado</option></select></div>
+  <div><label>Público-alvo</label><input name="publico_alvo" required></div><div><label>Avaliação (0–5)</label><input name="avaliacao" type="number" step="0.1" min="0" max="5" value="4" required></div></div>
+  <label>Sinopse</label><textarea name="sinopse" rows="3" required></textarea><p class="err" id="er"></p><button class="btn">Cadastrar</button></form></div>
+  <h3>Perguntas sem resposta (o que falta na base)</h3>${sr.perguntas.length ? '<ul>' + sr.perguntas.slice(0, 20).map(p => `<li>${esc(p.pergunta)}</li>`).join('') + '</ul>' : '<p>Nada por enquanto.</p>'}
+  <h3>Livros</h3><div style="overflow:auto"><table><tr><th>Título</th><th>Autor</th><th>Gênero</th><th></th></tr>${lv.livros.map(l => `<tr><td>${esc(l.titulo)}</td><td>${esc(l.autor)}</td><td>${esc(gNome(l.genero))}</td><td><button class="link" data-del="${l.id}">Excluir</button></td></tr>`).join('')}</table></div>`;
+  $('#fa').onsubmit = async e => {
+    e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
+    try { await post('/api/admin/livros', {...f, tags: f.tags.split(',').map(t => t.trim()).filter(Boolean), avaliacao: Number(f.avaliacao)}); toast('Livro cadastrado'); vAdmin(); }
+    catch (er) { $('#er').textContent = er.message; }
+  };
+}
+
+// ---------- eventos globais ----------
 async function detalhes(id) {
-  const l = await (await fetch('/api/livros/' + id)).json();
-  $('#det').innerHTML = `<h2>${esc(l.titulo)}</h2><div class="by">${esc(l.autor)} • ${esc(gNome(l.genero))} • ★ ${l.avaliacao}</div><p>${esc(l.sinopse)}</p>
-    <p><em>${esc(l.publico_alvo || '')}</em></p><strong>Livros parecidos</strong><div class="par">${l.parecidos.map(p => `<button class="link" data-det="${p.id}">${esc(p.titulo)} — ${esc(p.autor)}</button>`).join('')}</div>
-    <p><button class="link" onclick="$('#det').close()">Fechar</button></p>`;
+  const l = await J('/api/livros/' + id);
+  $('#det').innerHTML = `<h2>${esc(l.titulo)}</h2><div class="by">${esc(l.autor)} • ${esc(gNome(l.genero))} • ★ ${l.avaliacao}</div><p>${esc(l.sinopse)}</p><p><em>${esc(l.publico_alvo || '')}</em></p>
+  <b>Livros parecidos</b><div style="display:flex;flex-direction:column;gap:.3rem;margin:.5rem 0">${l.parecidos.map(p => `<button class="link" style="text-align:left" data-det="${p.id}">${esc(p.titulo)} — ${esc(p.autor)}</button>`).join('')}</div><button class="btn sec" onclick="$('#det').close()">Fechar</button>`;
   $('#det').open || $('#det').showModal();
 }
 document.body.addEventListener('click', async e => {
-  const dt = e.target.closest('[data-det]');
-  if (dt) return detalhes(dt.dataset.det);
-  const sv = e.target.closest('[data-save]');
-  if (sv) {
-    const id = +sv.dataset.save, tem = salvos.has(id);
-    await api(tem ? '/api/lista/' + id : '/api/lista', tem ? {method: 'DELETE'} : {method: 'POST', body: JSON.stringify({id})});
-    await carregarLista();
-    document.querySelectorAll(`[data-save="${id}"]`).forEach(b => b.textContent = salvos.has(id) ? '♥' : '♡');
-    return;
-  }
-  const vt = e.target.closest('[data-vote]');
-  if (vt) {
-    const [voto, id] = vt.dataset.vote.split(':').map(Number);
-    await api('/api/feedback', {method: 'POST', body: JSON.stringify({id, voto})});
-    vt.closest('.acoes').innerHTML = voto > 0 ? '<span>Obrigado! Vou priorizar esse estilo.</span>' : '<span>Ok, não indico mais este.</span>';
-    return;
-  }
-  const b = e.target.closest('[data-similar]');
-  const l = b && catalogo.find(x => x.id == b.dataset.similar);
-  if (!l) return;
-  mostrar('chat');
-  enviar(`Algo parecido com ${l.titulo}`, `${l.genero} ${l.tags.slice(0, 3).join(' ')}`, l.id);
+  const t = e.target.closest('[data-det],[data-save],[data-vote],[data-similar],[data-del]'); if (!t) return;
+  try {
+    if (t.dataset.det) return detalhes(t.dataset.det);
+    if (t.dataset.save) {
+      const id = +t.dataset.save, tem = salvos.has(id);
+      await J(tem ? '/api/lista/' + id : '/api/lista', tem ? {method: 'DELETE'} : {method: 'POST', body: JSON.stringify({id})});
+      tem ? salvos.delete(id) : salvos.add(id); toast(tem ? 'Removido da lista' : 'Salvo na lista');
+      return location.hash === '#/lista' ? vLista() : document.querySelectorAll(`[data-save="${id}"]`).forEach(b => b.textContent = tem ? '♡' : '♥');
+    }
+    if (t.dataset.vote) {
+      const [voto, id] = t.dataset.vote.split(':').map(Number); await post('/api/feedback', {id, voto});
+      t.closest('.acoes').innerHTML = voto > 0 ? 'Valeu! 😊' : 'Ok, não indico mais.'; return;
+    }
+    if (t.dataset.similar) {
+      const l = await J('/api/livros/' + t.dataset.similar); location.hash = '#/chat'; vChat();
+      return enviar('Algo parecido com ' + l.titulo, `${l.genero} ${l.tags.slice(0, 3).join(' ')}`, l.id);
+    }
+    if (t.dataset.del && confirm('Excluir este livro da base?')) { await J('/api/admin/livros/' + t.dataset.del, {method: 'DELETE'}); toast('Livro excluído'); vAdmin(); }
+  } catch (er) { toast(er.message); }
 });
 
-function mostrar(aba) {
-  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === aba));
-  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === aba));
-  if (aba === 'lista') carregarLista();
+const ROTAS = {chat: vChat, catalogo: vCatalogo, lista: vLista, perfil: vPerfil, login: vLogin, admin: vAdmin};
+async function rota() {
+  let r = location.hash.replace(/^#\/?/, '') || 'chat'; if (!ROTAS[r]) r = 'chat';
+  if ((r === 'perfil' || r === 'admin') && !user) return (location.hash = '#/login');
+  if (r === 'admin' && !user.admin) { toast('Acesso restrito a administradores'); return (location.hash = '#/chat'); }
+  if (r === 'login' && user) return (location.hash = '#/perfil');
+  cabecalho(r);
+  try { await ROTAS[r](); } catch (e) { $('#app').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => mostrar(b.dataset.tab));
-
-async function carregarCatalogo() {
-  const q = new URLSearchParams({genero: $('#fg').value, nivel: $('#fn').value});
-  const d = await (await fetch('/api/livros?' + q)).json();
-  catalogo = d.livros;
-  $('#grid').innerHTML = d.livros.map(l => cardHTML(l)).join('') || '<p>Nenhum livro com esses filtros.</p>';
-  if ($('#fg').options.length === 1) {
-    d.generos.forEach(g => $('#fg').add(new Option(gNome(g), g)));
-    d.niveis.forEach(n => $('#fn').add(new Option(NIVEL[n] || n, n)));
-  }
-}
-$('#fg').onchange = $('#fn').onchange = carregarCatalogo;
-
-['Fantasia leve com aventura', 'Suspense psicológico com reviravoltas', 'Algo curto para iniciantes',
- 'Um clássico romântico', 'Terror para ler à noite'].forEach(t => {
-  const b = document.createElement('button');
-  b.type = 'button'; b.textContent = t; b.onclick = () => enviar(t);
-  $('#chips').appendChild(b);
-});
-
-const sur = document.createElement('button');
-sur.type = 'button'; sur.textContent = '🎲 Surpreenda-me';
-sur.onclick = async () => { addMsg('user', 'Surpreenda-me'); const l = await (await fetch('/api/surpreenda')).json(); addMsg('bot', 'Que tal este?', [l]); };
-$('#chips').appendChild(sur);
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
-
-fetch('/api/status').then(r => r.json()).then(s => {
-  $('#modo').textContent = (s.modo === 'ia' ? 'IA generativa' : 'Modo local') + ' • ' + s.total_livros + ' livros';
-}).catch(() => $('#modo').textContent = 'offline');
-carregarLista().then(carregarCatalogo);
-addMsg('bot', 'Oi! Eu sou o <strong>LivroCerto</strong> 👋\nMe conte o que você quer ler — gênero, clima, tamanho ou nível — e eu indico até 3 livros.');
-</script>
-</body>
-</html>
+window.addEventListener('hashchange', rota);
+(async () => {
+  if (token) { try { user = await J('/api/auth/eu'); } catch { token = ''; localStorage.removeItem('tk'); } }
+  await carregarLista(); rota();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+})();
+</script></body></html>
