@@ -8,9 +8,13 @@ Rotas: GET / | /api/status | /api/livros[?genero&nivel] | /api/livros/<id> | /ap
        POST /api/chat | /api/lista | /api/feedback | /api/admin/livros   DELETE /api/lista/<id>
        GET /api/admin/sem-resposta   (admin: header X-Admin = LIVROCERTO_ADMIN)
 """
+import base64
+import hashlib
+import hmac
 import json
 import os
 import re
+import secrets
 import sys
 import threading
 import time
@@ -33,6 +37,31 @@ LIVROS = kb.carregar_livros()
 MAX_BODY = 10_000
 LIMITE_POR_MIN = int(os.environ.get("LIVROCERTO_LIMITE", 30))
 ADMIN = os.environ.get("LIVROCERTO_ADMIN", "")
+ADMIN_EMAIL = os.environ.get("LIVROCERTO_ADMIN_EMAIL", "")
+SEGREDO = (os.environ.get("LIVROCERTO_SECRET") or secrets.token_hex(32)).encode()  # defina para manter logins após reiniciar
+EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
+
+
+def _hash(senha, salt):
+    return hashlib.pbkdf2_hmac("sha256", senha.encode(), bytes.fromhex(salt), 200_000).hex()
+
+
+def token_criar(uid):
+    corpo = f"{uid}.{int(time.time()) + 7 * 86400}"
+    return corpo + "." + hmac.new(SEGREDO, corpo.encode(), "sha256").hexdigest()
+
+
+def token_ler(tok):
+    try:
+        uid, exp, sig = tok.split(".")
+        ok = hmac.compare_digest(sig, hmac.new(SEGREDO, f"{uid}.{exp}".encode(), "sha256").hexdigest())
+        return int(uid) if ok and int(exp) > time.time() else None
+    except ValueError:
+        return None
+
+
+def publico(u):
+    return {"id": u["id"], "nome": u["nome"], "email": u["email"], "admin": u["admin"], "generos": json.loads(u["prefs"] or "[]")}
 _trava, _acessos = threading.Lock(), {}
 CAMPOS = {"titulo": str, "autor": str, "genero": str, "tags": list, "sinopse": str,
           "publico_alvo": str, "tempo_leitura": str, "nivel": str, "avaliacao": (int, float)}
@@ -58,7 +87,15 @@ class Handler(BaseHTTPRequestHandler):
     def _json(self, dados, status=200):
         self._enviar(status, json.dumps(dados, ensure_ascii=False).encode(), "application/json; charset=utf-8")
 
+    def _usuario(self):
+        a = self.headers.get("Authorization", "")
+        uid = token_ler(a[7:]) if a.startswith("Bearer ") else None
+        return db.usuario_por_id(uid) if uid else None
+
     def _uid(self):
+        u = self._usuario()
+        if u:
+            return f"u{u['id']}"
         uid = self.headers.get("X-Uid", "")
         return uid if re.fullmatch(r"[A-Za-z0-9_-]{8,64}", uid) else None
 
@@ -72,7 +109,8 @@ class Handler(BaseHTTPRequestHandler):
         return d
 
     def _admin(self):
-        if not ADMIN or self.headers.get("X-Admin") != ADMIN:
+        u = self._usuario()
+        if not (u and u["admin"]) and not (ADMIN and self.headers.get("X-Admin") == ADMIN):
             self._json({"erro": "não autorizado"}, 403)
             return False
         return True
@@ -98,6 +136,11 @@ class Handler(BaseHTTPRequestHandler):
             ids = db.lista(uid) if uid else []
             por_id = {l["id"]: l for l in LIVROS}
             return self._json({"ids": ids, "livros": [por_id[i] for i in ids if i in por_id]})
+        if url.path == "/api/auth/eu":
+            u = self._usuario()
+            return self._json(publico(u)) if u else self._json({"erro": "não autenticado"}, 401)
+        if url.path == "/api/admin/resumo":
+            return self._admin() and self._json(db.resumo())
         if url.path == "/api/admin/sem-resposta":
             return self._admin() and self._json({"perguntas": db.sem_resposta()})
         if url.path.startswith("/api/livros/"):
@@ -112,7 +155,18 @@ class Handler(BaseHTTPRequestHandler):
         self._json({"erro": "não encontrado"}, 404)
 
     def do_DELETE(self):
+        global LIVROS
         url, uid = urlparse(self.path), self._uid()
+        if url.path.startswith("/api/admin/livros/"):
+            if not self._admin():
+                return
+            try:
+                lid = int(url.path.rsplit("/", 1)[1])
+            except ValueError:
+                return self._json({"erro": "id inválido"}, 400)
+            LIVROS = [l for l in LIVROS if l["id"] != lid]
+            kb.CAMINHO_PADRAO.write_text(json.dumps(LIVROS, ensure_ascii=False, indent=2), encoding="utf-8")
+            return self._json({"ok": True})
         if not url.path.startswith("/api/lista/") or not uid:
             return self._json({"erro": "requisição inválida"}, 400)
         try:
@@ -129,6 +183,33 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, TypeError, json.JSONDecodeError):
             return self._json({"erro": "requisição inválida"}, 400)
         ids = {l["id"] for l in LIVROS}
+        if caminho in ("/api/auth/registro", "/api/auth/login"):
+            if excedeu_limite("auth:" + self.client_address[0]):
+                return self._json({"erro": "muitas tentativas, aguarde"}, 429)
+            email, senha = str(d.get("email", "")).strip().lower(), str(d.get("senha", ""))
+            if caminho.endswith("registro"):
+                nome = str(d.get("nome", "")).strip()[:60]
+                if not (nome and EMAIL.fullmatch(email) and 8 <= len(senha) <= 200):
+                    return self._json({"erro": "informe nome, e-mail válido e senha de 8+ caracteres"}, 400)
+                salt = secrets.token_hex(16)
+                novo = db.criar_usuario(email, nome, _hash(senha, salt), salt, ADMIN_EMAIL)
+                if not novo:
+                    return self._json({"erro": "e-mail já cadastrado"}, 409)
+                u = db.usuario_por_id(novo)
+            else:
+                u = db.usuario_por_email(email)
+                if not (u and hmac.compare_digest(u["hash"], _hash(senha, u["salt"]))):
+                    return self._json({"erro": "e-mail ou senha incorretos"}, 401)
+            if uid:
+                db.migrar(uid, f"u{u['id']}")
+            return self._json({"token": token_criar(u["id"]), "usuario": publico(u)}, 201 if caminho.endswith("registro") else 200)
+        if caminho == "/api/perfil":
+            u = self._usuario()
+            if not u:
+                return self._json({"erro": "não autenticado"}, 401)
+            generos = [g for g in d.get("generos", []) if g in {l["genero"] for l in LIVROS}][:5]
+            db.atualizar_perfil(u["id"], str(d.get("nome", u["nome"])).strip()[:60] or u["nome"], json.dumps(generos))
+            return self._json(publico(db.usuario_por_id(u["id"])))
         if caminho in ("/api/lista", "/api/feedback"):
             lid = d.get("id")
             if not uid or not isinstance(lid, int) or lid not in ids:
@@ -159,7 +240,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"erro": "requisição inválida"}, 400)
         historico = [str(m)[:500] for m in d.get("historico", [])][-4:]
         excluir = d.get("excluir_id") if isinstance(d.get("excluir_id"), int) else None
-        r = core.responder_estruturado(pergunta, LIVROS, historico, excluir, votos=db.votos(uid) if uid else None)
+        r = core.responder_estruturado(pergunta, LIVROS, historico, excluir, votos=db.votos(uid) if uid else None,
+                                    generos_pref=json.loads(self._usuario()["prefs"]) if self._usuario() else None)
         if r["tipo"] == "sem_info":
             db.registrar_sem_resposta(pergunta)
         self._json(r)
