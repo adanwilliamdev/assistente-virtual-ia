@@ -98,6 +98,13 @@ ele nunca vê a base inteira e é instruído a não recomendar nada fora dela
 - Admin (defina `LIVROCERTO_ADMIN`; header `X-Admin`): `POST /api/admin/livros` cadastra livro, `GET /api/admin/sem-resposta` mostra o que faltou na base.
 - `python scripts/importar_openlibrary.py "fantasy" 30` importa livros da Open Library (precisa de internet). CI em `.github/workflows/ci.yml`.
 
+## Frontend de produto (v4)
+SPA em `web/index.html` com rotas por hash: Conversa, Catálogo, Minha lista, Login/Criar conta, Perfil (gêneros favoritos que influenciam as recomendações) e Admin.
+- Contas: senha com PBKDF2, token assinado (HMAC, 7 dias). A **primeira conta criada vira admin**; ou defina `LIVROCERTO_ADMIN_EMAIL`.
+- Defina `LIVROCERTO_SECRET` em produção, senão todos saem da conta ao reiniciar o servidor. Use HTTPS na hospedagem.
+- Lista e votos feitos como visitante são migrados para a conta no primeiro login.
+- Admin: métricas, cadastro/exclusão de livros e perguntas sem resposta.
+
 ## Como avaliar
 ```bash
 python src/avaliar.py
