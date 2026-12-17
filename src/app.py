@@ -67,7 +67,7 @@ def responder_estruturado(pergunta: str, livros: list[dict], historico: list[str
     texto, modo = None, "local"
     if usar_ia and llm_client.modo_ia_disponivel():
         try:
-            texto, modo = llm_client.gerar_resposta_natural(pergunta, resultados), "ia"
+            texto, modo = llm_client.gerar_resposta_natural(pergunta, resultados, historico), "ia"
         except Exception as erro:
             print(f"[aviso] modo IA falhou ({erro}); usando resposta local.", file=sys.stderr)
     if texto is None:
