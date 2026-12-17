@@ -38,3 +38,16 @@ class Testes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestesDb(unittest.TestCase):
+    def test_lista_e_feedback(self):
+        import os, tempfile
+        os.environ["LIVROCERTO_DB"] = tempfile.mktemp()
+        import importlib, db
+        importlib.reload(db); db.iniciar()
+        db.definir_lista("u1abcdef", 2); db.votar("u1abcdef", 3, -1)
+        self.assertEqual(db.lista("u1abcdef"), [2])
+        r = core.responder_estruturado("fantasia com magia", L, votos=db.votos("u1abcdef"), usar_ia=False)
+        self.assertNotIn(3, [l["id"] for l in r["livros"]])
+        db.registrar_sem_resposta("xyz"); self.assertEqual(db.sem_resposta()[0]["pergunta"], "xyz")
