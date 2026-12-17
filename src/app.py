@@ -47,7 +47,8 @@ def formatar_resposta_local(livros: list[dict]) -> str:
 
 
 def responder_estruturado(pergunta: str, livros: list[dict], historico: list[str] | None = None,
-                          excluir_id: int | None = None, usar_ia: bool = True) -> dict:
+                          excluir_id: int | None = None, usar_ia: bool = True,
+                          votos: dict | None = None, livros_todos: list | None = None) -> dict:
     """Decide o tipo de resposta: saudacao | fora_escopo | sem_info | recomendacao."""
     palavras = set(kb.normalizar(pergunta).split())
     if palavras and palavras <= SAUDACOES:
@@ -56,11 +57,19 @@ def responder_estruturado(pergunta: str, livros: list[dict], historico: list[str
     if set(kb.tokenizar(pergunta)) & kb.FORA_DE_ESCOPO and not palavras & PALAVRAS_DE_LIVRO:
         return _resposta("fora_escopo", MENSAGEM_FORA_ESCOPO)
 
-    excluir = {excluir_id} if excluir_id else None
-    resultados = kb.buscar(pergunta, livros, top_k=3, excluir_ids=excluir)
+    excluir = {excluir_id} if excluir_id else set()
+    afin = {}
+    for lid, v in (votos or {}).items():  # feedback: 👎 exclui o livro; 👍 dá leve preferência ao gênero
+        if v < 0:
+            excluir.add(lid)
+        elif v > 0:
+            g = next((l["genero"] for l in livros if l["id"] == lid), None)
+            afin[g] = min(afin.get(g, 0) + 1, 2)
+    excluir = excluir or None
+    resultados = kb.buscar(pergunta, livros, 3, excluir, afin)
     if not resultados and historico:
         # Pedido curto de refinamento ("e mais curto?"): junta com as últimas mensagens.
-        resultados = kb.buscar(" ".join(historico[-2:] + [pergunta]), livros, 3, excluir)
+        resultados = kb.buscar(" ".join(historico[-2:] + [pergunta]), livros, 3, excluir, afin)
     if not resultados:
         return _resposta("sem_info", MENSAGEM_SEM_INFORMACAO)
 
