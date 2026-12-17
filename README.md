@@ -85,11 +85,18 @@ ele nunca vê a base inteira e é instruído a não recomendar nada fora dela
 ## Novidades da evolução
 - Base ampliada de 18 para 30 livros; sinônimos de romance (`romântico` → romance).
 - API nova: `GET /api/livros/<id>` (detalhes + parecidos), `GET /api/surpreenda?genero=`,
-  `GET|POST /api/lista` e `DELETE /api/lista/<id>` (lista de leitura persistida em `data/lista.json`),
+  `GET|POST /api/lista` e `DELETE /api/lista/<id>` (lista de leitura persistida em `data/livrocerto.db`),
   `GET /api/health`.
 - Modo IA com contexto das mensagens anteriores, timeout e retentativas.
 - Limite de requisições por IP no chat (`LIVROCERTO_LIMITE`, padrão 30/min).
 - Testes: `python -m unittest discover -s tests`. Docker: `docker build -t livrocerto . && docker run -p 8000:8000 livrocerto`.
+
+## Segunda evolução
+- Interface: salvar em ♡ / "Minha lista", 👍👎 (👎 remove o livro das próximas indicações, 👍 favorece o gênero), "🎲 Surpreenda-me", detalhes com livros parecidos e PWA instalável.
+- Busca híbrida: palavras-chave + similaridade TF-IDF com 4-gramas (`knowledge_base.similaridades`).
+- SQLite (`src/db.py`, `LIVROCERTO_DB`): lista, feedback e perguntas sem resposta, por navegador (id anônimo em `X-Uid`).
+- Admin (defina `LIVROCERTO_ADMIN`; header `X-Admin`): `POST /api/admin/livros` cadastra livro, `GET /api/admin/sem-resposta` mostra o que faltou na base.
+- `python scripts/importar_openlibrary.py "fantasy" 30` importa livros da Open Library (precisa de internet). CI em `.github/workflows/ci.yml`.
 
 ## Como avaliar
 ```bash
